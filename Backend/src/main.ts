@@ -12,6 +12,6 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   const port = Number(process.env.PORT) || 4000;
   await app.listen(port);
-  Logger.log(`DineFlow API chal rahi hai: http://localhost:${port}/api`, "Bootstrap");
+  Logger.log(`DineFlow API is running: http://localhost:${port}/api`, "Bootstrap");
 }
 void bootstrap();

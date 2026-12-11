@@ -19,7 +19,7 @@ export default function PaymentGatewaysPage() {
   const commission = ok.reduce((s, t) => s + (t.amount * (db.gateways.find((g) => g.id === t.gatewayId)?.commission ?? 0)) / 100, 0);
   return (
     <>
-      <PageHeader title="Payment Gateways" subtitle="Card, JazzCash, EasyPaisa aur cash — platform-wide payment setup"
+      <PageHeader title="Payment Gateways" subtitle="Card, JazzCash, EasyPaisa and cash — platform-wide payment setup"
         actions={<Button icon="plus" onClick={() => setCreating(true)}>Gateway add</Button>} />
       <div className="grid g4">
         <StatCard label="Online volume" value={money(volume, sym)} icon="card" />
@@ -51,15 +51,15 @@ export default function PaymentGatewaysPage() {
             { key: "createdAt", label: "Time", render: (t: Transaction) => <span className="small muted">{fmtDateTime(t.createdAt)}</span> },
             { key: "status", label: "Status", render: (t: Transaction) => <Badge status={t.status} /> },
           ]}
-          actions={(t: Transaction) => t.status === "success" ? <Button size="xs" variant="ghost" onClick={() => { update("transactions", t.id, { status: "refunded" }, { action: "Refund", target: t.reference, module: "Payments" }); toast("Refund ho gaya", "info"); }}>Refund</Button> : null} />
+          actions={(t: Transaction) => t.status === "success" ? <Button size="xs" variant="ghost" onClick={() => { update("transactions", t.id, { status: "refunded" }, { action: "Refund", target: t.reference, module: "Payments" }); toast("Refund completed", "info"); }}>Refund</Button> : null} />
       </div>
-      <FormModal open={creating || !!edit} onClose={() => { setCreating(false); setEdit(null); }} title={edit ? `${edit.name} configure` : "Naya gateway"}
+      <FormModal open={creating || !!edit} onClose={() => { setCreating(false); setEdit(null); }} title={edit ? `${edit.name} configure` : "New gateway"}
         initial={edit ?? { name: "", type: "Card", enabled: false, mode: "test", merchantId: "", apiKey: "", commission: 2 }}
         fields={[
-          { name: "name", label: "Naam", required: true },
+          { name: "name", label: "Name", required: true },
           { name: "type", label: "Type", type: "select", options: ["Card", "Mobile Wallet", "Card (POS machine)", "Bank Transfer", "Manual"].map((x) => ({ value: x, label: x })) },
           { name: "mode", label: "Mode", type: "select", options: opts(["test", "live"]) },
-          { name: "commission", label: "Fee (%)", type: "number" },
+          { name: "commission", label: "Fee (%)", type: "number", min: 0, max: 100 },
           { name: "merchantId", label: "Merchant ID" },
           { name: "apiKey", label: "API key / secret", type: "password" },
           { name: "enabled", label: "Enabled", type: "toggle" },

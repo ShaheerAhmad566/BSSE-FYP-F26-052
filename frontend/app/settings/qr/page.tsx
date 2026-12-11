@@ -5,12 +5,12 @@ import { qrUrl } from "../../_lib/utils";
 
 export default function QrSettings() {
   return (
-    <SettingsForm title="QR Settings" subtitle="Table QR codes ka design aur link format" fields={[
+    <SettingsForm title="QR Settings" subtitle="Table QR code design and link format" fields={[
       { name: "qrDomain", label: "QR link domain", help: "Link: https://{domain}/{restaurant}/t/{table}" },
-      { name: "qrLabel", label: "QR ke neeche text" },
+      { name: "qrLabel", label: "Text below the QR code" },
       { name: "qrStyle", label: "Style", type: "select", options: [{ value: "classic", label: "Classic" }, { value: "rounded", label: "Rounded" }, { value: "dots", label: "Dots" }] },
       { name: "qrColor", label: "QR color", type: "color" },
-      { name: "qrShowLogo", label: "Restaurant logo dikhayein", type: "toggle" },
+      { name: "qrShowLogo", label: "Show restaurant logo", type: "toggle" },
     ]}>
       {(v) => (
         <div className="card">

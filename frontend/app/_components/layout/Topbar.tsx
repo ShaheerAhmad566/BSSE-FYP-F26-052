@@ -36,18 +36,18 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
       <button className="icon-btn mobile-only" onClick={onMenu} aria-label="Menu"><Icon name="menu" /></button>
       <h1>{titleFor(path)}</h1>
       <div className="spacer" />
-      <button className={`chip sync-chip ${syncState}`} title={syncState === "error" ? `${syncError} — click karke dobara load karein` : "Database sync status"}
+      <button className={`chip sync-chip ${syncState}`} title={syncState === "error" ? `${syncError} — click to reload` : "Database sync status"}
         onClick={() => { if (syncState === "error") void reload(); }}>
         <span className="sync-dot" />
         {syncState === "saved" ? "Saved" : syncState === "saving" ? "Saving..." : syncState === "offline" ? "Offline demo" : "Sync error — Reload"}
       </button>
       <div className="top-search dd">
         <Icon name="search" size={16} />
-        <input placeholder="Restaurant, page ya order search..." value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
+        <input placeholder="Search restaurants, pages or orders..." value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
           onKeyDown={(e) => e.key === "Enter" && results[0] && go(results[0].href)} />
         {focus && q && (
           <div className="dd-menu" style={{ left: 0, right: 0 }}>
-            {results.length === 0 && <div className="small muted" style={{ padding: 10 }}>Kuch nahi mila</div>}
+            {results.length === 0 && <div className="small muted" style={{ padding: 10 }}>Nothing found</div>}
             {results.map((r) => (
               <button key={r.href + r.label} className="dd-item" onMouseDown={() => go(r.href)}>
                 <Icon name={r.icon} size={15} /><span className="grow"><b>{r.label}</b><div className="tiny muted">{r.sub}</div></span>
@@ -59,11 +59,11 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
 
       <Dropdown width={240} trigger={<button className="icon-btn" title="Quick add"><Icon name="plus" /></button>}
         items={[
-          { label: "Naya restaurant", icon: "store", onClick: () => router.push("/restaurants/new") },
-          { label: "Announcement bhejein", icon: "megaphone", onClick: () => router.push("/announcements?new=1") },
-          { label: "Invoice banayein", icon: "receipt", onClick: () => router.push("/billing?new=1") },
+          { label: "New restaurant", icon: "store", onClick: () => router.push("/restaurants/new") },
+          { label: "Send announcement", icon: "megaphone", onClick: () => router.push("/announcements?new=1") },
+          { label: "Create invoice", icon: "receipt", onClick: () => router.push("/billing?new=1") },
           { label: "Team member add", icon: "team", onClick: () => router.push("/team") },
-          { label: "Theme banayein", icon: "palette", onClick: () => router.push("/themes") },
+          { label: "Create theme", icon: "palette", onClick: () => router.push("/themes") },
         ]} />
 
       <Dropdown width={340} trigger={<button className="icon-btn" title="Notifications"><Icon name="bell" />{unread.length > 0 && <span className="dot" />}</button>}>
@@ -71,7 +71,7 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
           <div>
             <div className="flex between center" style={{ padding: "6px 8px 10px" }}>
               <b>Notifications</b>
-              <button className="tiny text-primary semi" onClick={() => mutate((d) => ({ ...d, notifications: d.notifications.map((n) => ({ ...n, read: true })) }))}>Sab read karein</button>
+              <button className="tiny text-primary semi" onClick={() => mutate((d) => ({ ...d, notifications: d.notifications.map((n) => ({ ...n, read: true })) }))}>Mark all as read</button>
             </div>
             <div style={{ maxHeight: 320, overflowY: "auto" }}>
               {db.notifications.slice(0, 6).map((n) => (
@@ -81,7 +81,7 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
                 </button>
               ))}
             </div>
-            <button className="dd-item" style={{ justifyContent: "center", color: "var(--primary)", fontWeight: 600 }} onClick={() => { close(); router.push("/notifications"); }}>Sab dekhein</button>
+            <button className="dd-item" style={{ justifyContent: "center", color: "var(--primary)", fontWeight: 600 }} onClick={() => { close(); router.push("/notifications"); }}>View all</button>
           </div>
         )}
       </Dropdown>
@@ -97,8 +97,8 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
           { label: "Settings", icon: "settings", onClick: () => router.push("/settings") },
           { label: "Activity Logs", icon: "activity", onClick: () => router.push("/activity-logs") },
           { label: "Demo data reset", icon: "refresh", danger: true, onClick: async () => {
-            if (await confirm({ title: "Demo data reset?", message: "Database ka saara data shuru wali halat mein wapas aa jayega.", confirmText: "Reset" })) {
-              try { await resetData(); toast("Demo data reset ho gaya"); router.push("/dashboard"); } catch (e) { toast((e as Error).message, "error"); }
+            if (await confirm({ title: "Demo data reset?", message: "All database data will be reset to its initial state.", confirmText: "Reset" })) {
+              try { await resetData(); toast("Demo data reset"); router.push("/dashboard"); } catch (e) { toast((e as Error).message, "error"); }
             }
           } },
         ]} />

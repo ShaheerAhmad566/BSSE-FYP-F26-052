@@ -10,7 +10,7 @@ function Loader() {
     <div className="loader">
       <div style={{ textAlign: "center" }}>
         <div className="spin" />
-        <div className="semi">DineFlow load ho raha hai...</div>
+        <div className="semi">Loading DineFlow...</div>
       </div>
     </div>
   );

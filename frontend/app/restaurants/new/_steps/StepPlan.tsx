@@ -1,13 +1,14 @@
 "use client";
-import { Field, NumberInput, Seg, ToggleRow } from "../../../_components/ui";
+import { Field, FieldError, NumberInput, Seg, ToggleRow } from "../../../_components/ui";
 import { useStore } from "../../../_lib/store";
 import { cx, money } from "../../../_lib/utils";
 import type { StepProps } from "./types";
 
-export default function StepPlan({ s, set }: StepProps) {
+export default function StepPlan({ s, set, errors }: StepProps) {
   const { db } = useStore();
   return (
     <div className="flex col gap16">
+      <FieldError error={errors.planId} />
       <div className="grid g4">
         {db.plans.filter((p) => p.active).map((p) => (
           <button type="button" key={p.id} className={cx("theme-card")} style={{ padding: 16, borderColor: s.planId === p.id ? "var(--primary)" : "var(--line)" }} onClick={() => set("planId", p.id)}>
@@ -23,8 +24,8 @@ export default function StepPlan({ s, set }: StepProps) {
         <Field label="Agreement status">
           <Seg value={s.agreementStatus} onChange={(v) => set("agreementStatus", v)} items={[{ value: "draft", label: "Draft" }, { value: "sent", label: "Sent" }, { value: "signed", label: "Signed" }]} />
         </Field>
-        <Field label="Agreement muddat (months)"><NumberInput value={s.agreementMonths} onChange={(v) => set("agreementMonths", Math.max(1, v))} /></Field>
-        <div className="full"><ToggleRow title="Free use (collaboration)" desc="FYP collaboration ke dauran koi license fee nahi" checked={s.freeUse} onChange={(v) => set("freeUse", v)} /></div>
+        <Field label="Agreement duration (months)" error={errors.agreementMonths}><NumberInput value={s.agreementMonths} onChange={(v) => set("agreementMonths", v)} /></Field>
+        <div className="full"><ToggleRow title="Free use (collaboration)" desc="No license fee during the FYP collaboration" checked={s.freeUse} onChange={(v) => set("freeUse", v)} /></div>
       </div>
     </div>
   );

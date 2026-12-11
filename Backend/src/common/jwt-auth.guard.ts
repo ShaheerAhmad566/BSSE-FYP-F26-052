@@ -24,7 +24,7 @@ export class JwtAuthGuard implements CanActivate {
     if (this.config.get("AUTH_ENABLED") !== "true") return true;
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [ctx.getHandler(), ctx.getClass()]);
     if (isPublic) return true;
-    if (!req.user) throw new UnauthorizedException("Login zaroori hai");
+    if (!req.user) throw new UnauthorizedException("Login required");
     return true;
   }
 }

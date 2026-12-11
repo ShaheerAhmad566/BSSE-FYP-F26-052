@@ -25,13 +25,13 @@ export default function RestaurantsPage() {
   const themeOf = (r: Restaurant) => db.themes.find((t) => t.id === r.themeId) ?? db.themes[0];
 
   const setStatus = (r: Restaurant, status: RestaurantStatus) => {
-    update("restaurants", r.id, { status }, { action: `Status "${status}" kiya`, target: r.name, module: "Restaurants" });
-    toast(`${r.name} ab ${status} hai`);
+    update("restaurants", r.id, { status }, { action: `Set status to "${status}"`, target: r.name, module: "Restaurants" });
+    toast(`${r.name} is now ${status}`);
   };
   const del = async (r: Restaurant) => {
-    if (await confirm({ title: "Restaurant delete karein?", message: `"${r.name}" aur us ka saara data (menu, tables, staff, orders) delete ho jayega.` })) {
-      mutate((d) => deleteRestaurantCascade(d, r.id), { action: "Restaurant delete kiya", target: r.name, module: "Restaurants" });
-      toast("Restaurant delete ho gaya", "info");
+    if (await confirm({ title: "Delete restaurant?", message: `"${r.name}" and all its data (menu, tables, staff, orders) will be deleted.` })) {
+      mutate((d) => deleteRestaurantCascade(d, r.id), { action: "Deleted restaurant", target: r.name, module: "Restaurants" });
+      toast("Restaurant deleted", "info");
     }
   };
   const menuFor = (r: Restaurant) => [
@@ -39,7 +39,8 @@ export default function RestaurantsPage() {
     { label: "Edit profile", icon: "edit", onClick: () => router.push(`/restaurants/${r.id}/profile`) },
     { label: "Feature access", icon: "toggle", onClick: () => router.push(`/restaurants/${r.id}/features`) },
     { label: "Customer QR preview", icon: "qr", onClick: () => setPreview(r) },
-    { label: "Duplicate", icon: "copy", onClick: () => { mutate((d) => duplicateRestaurant(d, r.id), { action: "Restaurant duplicate kiya", target: r.name, module: "Restaurants" }); toast("Copy ban gayi (onboarding mein)"); } },
+    { label: "Restaurant admin panel", icon: "grid", onClick: () => window.open(`/restaurant-admin/${r.id}/dashboard`, "_blank") },
+    { label: "Duplicate", icon: "copy", onClick: () => { mutate((d) => duplicateRestaurant(d, r.id), { action: "Duplicated restaurant", target: r.name, module: "Restaurants" }); toast("Copy created (in onboarding)"); } },
     { label: "Go live", icon: "rocket", onClick: () => setStatus(r, "live"), hidden: r.status === "live" },
     { label: "Testing mode", icon: "zap", onClick: () => setStatus(r, "testing"), hidden: r.status === "testing" },
     { label: "Suspend", icon: "power", onClick: () => setStatus(r, "suspended"), hidden: r.status === "suspended", danger: true },
@@ -64,7 +65,7 @@ export default function RestaurantsPage() {
 
   return (
     <>
-      <PageHeader title="Restaurants" subtitle="DineFlow pe saare restaurants — add, update, suspend ya delete karein"
+      <PageHeader title="Restaurants" subtitle="All restaurants on DineFlow — add, update, suspend or delete"
         actions={<><Seg value={view} onChange={setView} items={[{ value: "table", label: "Table" }, { value: "grid", label: "Grid" }]} /><Button icon="plus" onClick={() => router.push("/restaurants/new")}>Add Restaurant</Button></>} />
       <div className="grid g4">
         <StatCard label="Total Restaurants" value={db.restaurants.length} icon="store" />
@@ -83,13 +84,13 @@ export default function RestaurantsPage() {
             ]}
             selectable
             bulkActions={(ids, clear) => (<>
-              <Button size="sm" variant="ghost" onClick={() => { ids.forEach((id) => update("restaurants", id, { status: "live" })); toast(`${ids.length} live kiye`); clear(); }}>Go live</Button>
-              <Button size="sm" variant="ghost" onClick={() => { ids.forEach((id) => update("restaurants", id, { status: "suspended" })); toast(`${ids.length} suspend kiye`, "info"); clear(); }}>Suspend</Button>
+              <Button size="sm" variant="ghost" onClick={() => { ids.forEach((id) => update("restaurants", id, { status: "live" })); toast(`${ids.length} set live`); clear(); }}>Go live</Button>
+              <Button size="sm" variant="ghost" onClick={() => { ids.forEach((id) => update("restaurants", id, { status: "suspended" })); toast(`${ids.length} suspended`, "info"); clear(); }}>Suspend</Button>
             </>)}
             onBulkDelete={async (ids) => {
-              if (await confirm({ title: "Restaurants delete karein?", message: `${ids.length} restaurants aur un ka saara data delete ho jayega.` })) {
-                mutate((d) => ids.reduce((acc, id) => deleteRestaurantCascade(acc, id), d), { action: `${ids.length} restaurants delete kiye`, target: "Bulk", module: "Restaurants" });
-                toast("Delete ho gaye", "info");
+              if (await confirm({ title: "Delete restaurants?", message: `${ids.length} restaurants and all their data will be deleted.` })) {
+                mutate((d) => ids.reduce((acc, id) => deleteRestaurantCascade(acc, id), d), { action: `Deleted ${ids.length} restaurants`, target: "Bulk", module: "Restaurants" });
+                toast("Deleted", "info");
               }
             }}
             onRowClick={(r) => router.push(`/restaurants/${r.id}`)}
@@ -118,13 +119,13 @@ export default function RestaurantsPage() {
             );
           })}
           <button className="card" onClick={() => router.push("/restaurants/new")} style={{ display: "grid", placeItems: "center", minHeight: 260, borderStyle: "dashed", color: "var(--primary)" }}>
-            <div style={{ textAlign: "center" }}><Icon name="plus" size={32} /><div className="semi mt8">Naya restaurant</div></div>
+            <div style={{ textAlign: "center" }}><Icon name="plus" size={32} /><div className="semi mt8">New restaurant</div></div>
           </button>
         </div>
       )}
 
       <Modal open={!!preview} onClose={() => setPreview(null)} title={`${preview?.name} — Customer QR view`} size="sm">
-        {preview && <ThemePreview theme={themeOf(preview)} name={preview.name} logo={preview.logo} tagline={preview.tagline} items={db.items.filter((i) => i.restaurantId === preview.id)} />}
+        {preview && <ThemePreview theme={themeOf(preview)} name={preview.name} logo={preview.logo} cover={preview.cover} tagline={preview.tagline} items={db.items.filter((i) => i.restaurantId === preview.id)} />}
       </Modal>
     </>
   );

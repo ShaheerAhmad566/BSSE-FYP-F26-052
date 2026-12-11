@@ -54,27 +54,27 @@ export default function CrudPage(p: CrudProps) {
     const v = p.beforeSave ? p.beforeSave(values, isEdit) : values;
     const name = String(v[p.titleKey] ?? p.itemName);
     if (isEdit) {
-      update(p.collection, editing.id, v as any, { action: `${p.itemName} update kiya`, target: name, module: p.module });
-      toast(`${p.itemName} update ho gaya`);
+      update(p.collection, editing.id, v as any, { action: `Updated ${p.itemName}`, target: name, module: p.module });
+      toast(`${p.itemName} updated`);
     } else {
-      add(p.collection, { ...defaults, ...v, ...(p.scope ?? {}) } as any, { action: `${p.itemName} add kiya`, target: name, module: p.module });
-      toast(`${p.itemName} add ho gaya`);
+      add(p.collection, { ...defaults, ...v, ...(p.scope ?? {}) } as any, { action: `Added ${p.itemName}`, target: name, module: p.module });
+      toast(`${p.itemName} added`);
     }
     setEditing(null);
     setCreating(false);
   };
 
   const del = async (row: any) => {
-    if (await confirm({ title: `${p.itemName} delete karein?`, message: `"${row[p.titleKey]}" hamesha ke liye delete ho jayega.` })) {
-      remove(p.collection, row.id, { action: `${p.itemName} delete kiya`, target: String(row[p.titleKey]), module: p.module });
-      toast(`${p.itemName} delete ho gaya`, "info");
+    if (await confirm({ title: `Delete ${p.itemName}?`, message: `"${row[p.titleKey]}" will be permanently deleted.` })) {
+      remove(p.collection, row.id, { action: `Deleted ${p.itemName}`, target: String(row[p.titleKey]), module: p.module });
+      toast(`${p.itemName} deleted`, "info");
     }
   };
 
   const bulkDelete = async (ids: string[]) => {
-    if (await confirm({ title: "Selected delete karein?", message: `${ids.length} records delete ho jayenge.` })) {
-      remove(p.collection, ids, { action: `${ids.length} ${p.itemName} delete kiye`, target: "Bulk", module: p.module });
-      toast(`${ids.length} records delete ho gaye`, "info");
+    if (await confirm({ title: "Delete selected?", message: `${ids.length} records will be deleted.` })) {
+      remove(p.collection, ids, { action: `Deleted ${ids.length} ${p.itemName}`, target: "Bulk", module: p.module });
+      toast(`${ids.length} records deleted`, "info");
     }
   };
 

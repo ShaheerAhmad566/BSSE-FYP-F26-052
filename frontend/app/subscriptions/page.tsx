@@ -20,21 +20,21 @@ export default function SubscriptionsPage() {
   const mrr = db.restaurants.filter((r) => r.status !== "suspended").reduce((s, r) => s + monthly(db.plans.find((p) => p.id === r.planId)), 0);
 
   const fields = [
-    { name: "name", label: "Plan naam", required: true },
+    { name: "name", label: "Plan name", required: true },
     { name: "price", label: `Price (${sym})`, type: "number" as const, required: true },
     { name: "period", label: "Billing period", type: "select" as const, options: opts(["free", "monthly", "yearly"]) },
-    { name: "maxTables", label: "Max tables", type: "number" as const },
-    { name: "maxStaff", label: "Max staff", type: "number" as const },
+    { name: "maxTables", label: "Max tables", type: "number" as const, min: 1 },
+    { name: "maxStaff", label: "Max staff", type: "number" as const, min: 1 },
     { name: "description", label: "Description", type: "textarea" as const },
     { name: "features", label: "Included features", type: "multiselect" as const, options: FEATURES.map((f) => ({ value: f.key, label: f.label })) },
     { name: "popular", label: "Popular badge", type: "toggle" as const },
-    { name: "active", label: "Active (naye restaurants ko dikhe)", type: "toggle" as const },
+    { name: "active", label: "Active (visible to new restaurants)", type: "toggle" as const },
   ];
 
   return (
     <>
-      <PageHeader title="Subscriptions & Plans" subtitle="Plans banayein, features set karein aur restaurants ke plans manage karein"
-        actions={<Button icon="plus" onClick={() => setCreating(true)}>Naya Plan</Button>} />
+      <PageHeader title="Subscriptions & Plans" subtitle="Create plans, set features and manage restaurant plans"
+        actions={<Button icon="plus" onClick={() => setCreating(true)}>New plan</Button>} />
       <div className="grid g4">
         <StatCard label="MRR (monthly)" value={money(mrr, sym)} icon="cash" />
         <StatCard label="ARR (yearly)" value={money(mrr * 12, sym)} icon="chart" />
@@ -52,8 +52,8 @@ export default function SubscriptionsPage() {
                   { label: "Edit", icon: "edit", onClick: () => setEdit(p) },
                   { label: p.active ? "Deactivate" : "Activate", icon: "power", onClick: () => update("plans", p.id, { active: !p.active }) },
                   { label: "Delete", icon: "trash", danger: true, onClick: async () => {
-                    if (n) return toast(`${n} restaurants is plan pe hain — pehle change karein`, "error");
-                    if (await confirm({ title: "Plan delete?", message: `"${p.name}" delete ho jayega.` })) { remove("plans", p.id, { action: "Plan delete", target: p.name, module: "Subscriptions" }); toast("Delete", "info"); }
+                    if (n) return toast(`${n} restaurants are on this plan — change them first`, "error");
+                    if (await confirm({ title: "Plan delete?", message: `"${p.name}" will be deleted.` })) { remove("plans", p.id, { action: "Plan delete", target: p.name, module: "Subscriptions" }); toast("Delete", "info"); }
                   } },
                 ]} />
               </div>
@@ -78,19 +78,19 @@ export default function SubscriptionsPage() {
             { key: "status", label: "Status", render: (r: Restaurant) => <Badge status={r.status} /> },
             { key: "planId", label: "Plan", render: (r: Restaurant) => (
               <div style={{ width: 180 }} onClick={(e) => e.stopPropagation()}>
-                <Select className="sm" value={r.planId} onChange={(v) => { update("restaurants", r.id, { planId: v }, { action: "Plan change", target: r.name, module: "Subscriptions" }); toast("Plan change ho gaya"); }} options={db.plans.map((p) => ({ value: p.id, label: p.name }))} />
+                <Select className="sm" value={r.planId} onChange={(v) => { update("restaurants", r.id, { planId: v }, { action: "Plan change", target: r.name, module: "Subscriptions" }); toast("Plan changed"); }} options={db.plans.map((p) => ({ value: p.id, label: p.name }))} />
               </div>) },
             { key: "mrr", label: "Monthly value", value: (r: Restaurant) => monthly(db.plans.find((p) => p.id === r.planId)), render: (r: Restaurant) => money(monthly(db.plans.find((p) => p.id === r.planId)), sym) },
             { key: "unpaid", label: "Unpaid invoices", render: (r: Restaurant) => { const n = db.invoices.filter((i) => i.restaurantId === r.id && i.status !== "paid" && i.status !== "cancelled").length; return n ? <Badge status="overdue">{n} unpaid</Badge> : <Badge status="paid">Clear</Badge>; } },
           ]} />
       </div>
-      <FormModal open={creating || !!edit} onClose={() => { setCreating(false); setEdit(null); }} title={edit ? "Plan edit" : "Naya plan"} size="lg"
+      <FormModal open={creating || !!edit} onClose={() => { setCreating(false); setEdit(null); }} title={edit ? "Plan edit" : "New plan"} size="lg"
         initial={edit ?? { name: "", price: 0, period: "monthly", description: "", features: [], maxTables: 20, maxStaff: 10, popular: false, active: true }}
         fields={fields}
         onSubmit={(v) => {
           if (edit) update("plans", edit.id, v as Partial<Plan>, { action: "Plan update", target: String(v.name), module: "Subscriptions" });
-          else add("plans", v as Omit<Plan, "id">, { action: "Plan banaya", target: String(v.name), module: "Subscriptions" });
-          toast("Plan save ho gaya"); setCreating(false); setEdit(null);
+          else add("plans", v as Omit<Plan, "id">, { action: "Created plan", target: String(v.name), module: "Subscriptions" });
+          toast("Plan saved"); setCreating(false); setEdit(null);
         }} />
     </>
   );

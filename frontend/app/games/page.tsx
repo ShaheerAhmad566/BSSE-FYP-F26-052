@@ -10,7 +10,7 @@ export default function GamesPage() {
   const { db, update } = useStore();
   const sym = db.settings.currencySymbol;
   return (
-    <CrudPage collection="games" itemName="Game" module="Games" titleKey="name" title="Games Library" subtitle="Customer wait ke dauran kaun se games khel sakta hai — offline aur online paid"
+    <CrudPage collection="games" itemName="Game" module="Games" titleKey="name" title="Games Library" subtitle="Which games customers can play while waiting — offline and paid online"
       defaults={{ name: "", type: "offline", price: 0, players: "2", description: "", active: true, restaurants: [], plays: 0 }}
       stats={(rows: Game[]) => (
         <div className="grid g4">
@@ -32,12 +32,12 @@ export default function GamesPage() {
         { key: "active", label: "Active", render: (g: Game) => <Toggle small checked={g.active} onChange={(v) => update("games", g.id, { active: v })} /> },
       ]}
       fields={[
-        { name: "name", label: "Game naam", required: true },
+        { name: "name", label: "Game name", required: true },
         { name: "type", label: "Type", type: "select", options: opts(["offline", "online-paid"]) },
         { name: "price", label: `Price per game (${sym})`, type: "number", hidden: (v) => v.type === "offline" },
         { name: "players", label: "Players", placeholder: "2-4" },
         { name: "description", label: "Description", type: "textarea" },
-        { name: "restaurants", label: "Kin restaurants mein available", type: "multiselect", options: restaurantOptions },
+        { name: "restaurants", label: "Available in restaurants", type: "multiselect", options: restaurantOptions },
         { name: "active", label: "Active", type: "toggle" },
       ]}
       beforeSave={(v) => ({ ...v, price: v.type === "offline" ? 0 : Number(v.price) })} />

@@ -14,6 +14,7 @@ import { AiModule } from "./modules/ai/ai.module";
 import { SettingsModule } from "./modules/settings/settings.module";
 import { SyncModule } from "./modules/sync/sync.module";
 import { CrudModule } from "./modules/crud/crud.module";
+import { CameraModule } from "./modules/camera/camera.module";
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { CrudModule } from "./modules/crud/crud.module";
     AiModule,
     SettingsModule,
     SyncModule,
+    CameraModule,
     // ...generic /:resource CRUD sab se aakhir mein
     CrudModule,
   ],

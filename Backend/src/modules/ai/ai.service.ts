@@ -41,7 +41,7 @@ export class AiService {
       if (!res.ok) throw new Error(j.error?.message ?? res.statusText);
       return j.choices?.[0]?.message.content ?? null;
     } catch (e) {
-      this.logger.warn(`LLM call fail: ${(e as Error).message} — offline jawab de rahe hain`);
+      this.logger.warn(`LLM call fail: ${(e as Error).message} — using offline answer`);
       return null;
     }
   }
@@ -49,7 +49,7 @@ export class AiService {
   /** Restaurant ke pichle 30 din ke numbers */
   private async stats(restaurantId: string) {
     const r = await this.ds.getRepository(Restaurant).findOne({ where: { id: restaurantId } });
-    if (!r) throw new NotFoundException("Restaurant nahi mila");
+    if (!r) throw new NotFoundException("Restaurant not found");
     const since = new Date(Date.now() - 30 * 86400000);
     const orders = (await this.ds.getRepository(Order).find({ where: { restaurantId, createdAt: MoreThanOrEqual(since) } })).filter((o) => o.status !== "cancelled");
     const items = await this.ds.getRepository(MenuItem).find({ where: { restaurantId } });
@@ -69,19 +69,19 @@ export class AiService {
   /** AI Business Advisor — owner ke sawal ka jawab, restaurant ke data ke saath */
   async advisor(restaurantId: string, question: string) {
     const s = await this.stats(restaurantId);
-    const system = `Tum DineFlow ke AI Business Advisor ho. Restaurant owner ko Roman Urdu (thori English) mein chhota, practical mashwara do. Sirf diye gaye data pe bharosa karo.\nData (last 30 days): ${JSON.stringify(s)}`;
+    const system = `You are the DineFlow AI Business Advisor. Give the restaurant owner short, practical advice in English. Rely only on the data provided.\nData (last 30 days): ${JSON.stringify(s)}`;
     const answer = await this.llm(system, [{ role: "user", content: question }]);
     return { answer: answer ?? this.offlineAdvice(s), stats: s, source: answer ? "llm" : "rules" };
   }
 
   private offlineAdvice(s: Awaited<ReturnType<AiService["stats"]>>): string {
     const tips: string[] = [];
-    tips.push(`Pichle 30 din mein ${s.orders} orders aur Rs ${Math.round(s.revenue).toLocaleString()} revenue. Average order Rs ${s.avgOrder}.`);
-    if (s.peakHour !== undefined) tips.push(`Sab se zyada rush ${s.peakHour}:00 baje hota hai — us waqt extra staff rakhein aur kitchen prep pehle kar lein.`);
-    if (s.avgOrder < 1500) tips.push("Average order kam hai — combo deals ya 'add a drink' upsell try karein.");
-    if (s.unavailable.length) tips.push(`Yeh items out of stock hain: ${s.unavailable.join(", ")} — jaldi restock karein, warna sales kam hongi.`);
-    if ((s.orderTypes["delivery"] ?? 0) < s.orders * 0.15) tips.push("Delivery orders kam hain — delivery pe free drink ya discount code chalayein.");
-    if (s.popular.length) tips.push(`Popular items (${s.popular.join(", ")}) ko menu mein upar aur 'Chef Special' tag ke saath dikhayein.`);
+    tips.push(`In the last 30 days: ${s.orders} orders and Rs ${Math.round(s.revenue).toLocaleString()} in revenue. Average order Rs ${s.avgOrder}.`);
+    if (s.peakHour !== undefined) tips.push(`The busiest time is around ${s.peakHour}:00 — schedule extra staff then and finish kitchen prep in advance.`);
+    if (s.avgOrder < 1500) tips.push("The average order value is low — try combo deals or an 'add a drink' upsell.");
+    if (s.unavailable.length) tips.push(`These items are out of stock: ${s.unavailable.join(", ")} — restock soon or sales will drop.`);
+    if ((s.orderTypes["delivery"] ?? 0) < s.orders * 0.15) tips.push("Delivery orders are low — run a free drink or discount code for delivery.");
+    if (s.popular.length) tips.push(`Show popular items (${s.popular.join(", ")}) at the top of the menu with a 'Chef Special' tag.`);
     return tips.join("\n• ").replace(/^/, "• ");
   }
 
@@ -90,11 +90,11 @@ export class AiService {
     const ai = await this.ds.getRepository(Setting).findOne({ where: { key: "ai" } });
     const cfg = (ai?.value ?? {}) as { personality?: string; questions?: string[]; voiceLanguage?: string };
     const r = restaurantId ? await this.ds.getRepository(Restaurant).findOne({ where: { id: restaurantId } }) : null;
-    const system = `Tum ${r?.name ?? "restaurant"} ka friendly AI voice agent ho. Customer khaane ka intezar kar raha hai. Personality: ${cfg.personality ?? "friendly"}. Language: ${cfg.voiceLanguage ?? "Urdu + English"}. 1-2 chhotay jumlay, phir ek sawal poocho. Sawal ideas: ${(cfg.questions ?? []).join(" | ")}`;
+    const system = `You are the friendly AI voice agent of ${r?.name ?? "the restaurant"}. The customer is waiting for their food. Personality: ${cfg.personality ?? "friendly"}. Language: ${cfg.voiceLanguage ?? "Urdu + English"}. Reply in 1-2 short sentences, then ask one question. Question ideas: ${(cfg.questions ?? []).join(" | ")}`;
     const reply = await this.llm(system, [...history.slice(-10), { role: "user", content: message }]);
     if (reply) return { reply, source: "llm" };
-    const qs = cfg.questions?.length ? cfg.questions : ["Aap ki hobbies kya hain?"];
-    const canned = ["Wah, zabardast! 😄", "Bohat khoob!", "Acha! Aap ka order bas thori der mein aa raha hai.", "Mazedaar baat hai!"];
+    const qs = cfg.questions?.length ? cfg.questions : ["What are your hobbies?"];
+    const canned = ["Wow, awesome! 😄", "That's great!", "Nice! Your order will be here shortly.", "That's interesting!"];
     return { reply: `${canned[history.length % canned.length]} ${qs[(history.length / 2 + 1) % qs.length | 0]}`, source: "rules" };
   }
 }

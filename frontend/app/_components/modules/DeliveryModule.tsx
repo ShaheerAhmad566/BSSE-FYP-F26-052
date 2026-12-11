@@ -30,7 +30,7 @@ export default function DeliveryModule({ restaurantId }: { restaurantId?: string
       </div>
       <div className="grid g3">
         <div className="card span2">
-          <div className="card-head"><div><div className="card-title">Live Tracking Map</div><div className="card-sub">Riders ki live location (Maps API connect hone pe asli map)</div></div><Badge status="live-mode">Live</Badge></div>
+          <div className="card-head"><div><div className="card-title">Live Tracking Map</div><div className="card-sub">Live rider locations (real map once the Maps API is connected)</div></div><Badge status="live-mode">Live</Badge></div>
           <div className="map">
             {live.map((d, i) => (
               <div key={d.id} className="pin" style={{ left: `${PIN_POS[i % PIN_POS.length][0]}%`, top: `${PIN_POS[i % PIN_POS.length][1]}%` }}>
@@ -50,7 +50,7 @@ export default function DeliveryModule({ restaurantId }: { restaurantId?: string
                 <Badge status={d.status} />
               </div>
             ))}
-            {!live.length && <span className="muted small">Abhi koi live delivery nahi</span>}
+            {!live.length && <span className="muted small">No live deliveries right now</span>}
           </div>
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function DeliveryModule({ restaurantId }: { restaurantId?: string
             { key: "orderNumber", label: "Order", render: (d: Delivery) => <div><div className="semi">{d.orderNumber}</div><div className="tiny muted">{fmtDateTime(d.createdAt)}</div></div> },
             ...(restaurantId ? [] : [{ key: "restaurantId", label: "Restaurant", render: (d: Delivery) => <RestaurantCell id={d.restaurantId} /> }]),
             { key: "customer", label: "Customer", render: (d: Delivery) => <div><div className="small semi">{d.customer}</div><div className="tiny muted">{d.address}</div></div> },
-            { key: "riderId", label: "Rider", render: (d: Delivery) => <Select className="sm" value={d.riderId} onChange={(v) => { update("deliveries", d.id, { riderId: v }); toast("Rider assign ho gaya"); }} options={rOpts(d.restaurantId)} placeholder="Assign..." /> },
+            { key: "riderId", label: "Rider", render: (d: Delivery) => <Select className="sm" value={d.riderId} onChange={(v) => { update("deliveries", d.id, { riderId: v }); toast("Rider assigned"); }} options={rOpts(d.restaurantId)} placeholder="Assign..." /> },
             { key: "amount", label: "Amount", render: (d: Delivery) => money(d.amount, sym) },
             { key: "status", label: "Status", render: (d: Delivery) => <Select className="sm" value={d.status} onChange={(v) => { update("deliveries", d.id, { status: v as Delivery["status"] }, { action: `Delivery ${v}`, target: d.orderNumber, module: "Delivery" }); toast(`Status: ${v}`); }} options={opts(["assigned", "picked", "on-the-way", "delivered", "failed"])} /> },
           ]}
@@ -75,7 +75,7 @@ export default function DeliveryModule({ restaurantId }: { restaurantId?: string
             { name: "customer", label: "Customer", required: true },
             { name: "address", label: "Address", full: true },
             { name: "amount", label: `Amount (${sym})`, type: "number" },
-            { name: "eta", label: "ETA (min)", type: "number" },
+            { name: "eta", label: "ETA (min)", type: "number", min: 1, max: 240 },
             { name: "status", label: "Status", type: "select", options: opts(["assigned", "picked", "on-the-way", "delivered", "failed"]) },
           ]} />
       ) : (
@@ -93,7 +93,7 @@ export default function DeliveryModule({ restaurantId }: { restaurantId?: string
           ]}
           fields={[
             ...(restaurantId ? [] : [{ name: "restaurantId", label: "Restaurant", type: "select" as const, required: true, options: restaurantOptions }]),
-            { name: "name", label: "Naam", required: true },
+            { name: "name", label: "Name", required: true },
             { name: "phone", label: "Phone", type: "tel", required: true },
             { name: "vehicle", label: "Vehicle" },
             { name: "plate", label: "Number plate" },

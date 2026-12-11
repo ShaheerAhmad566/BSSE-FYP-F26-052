@@ -33,7 +33,7 @@ export function featuresFromPreset(presetId: string): Record<string, boolean> {
 
 export const MENU_TEMPLATES: MenuTemplate[] = [
   {
-    id: "tpl_fast", name: "Fast Food Starter", cuisine: "Fast Food", description: "Burgers, fries, wings aur drinks",
+    id: "tpl_fast", name: "Fast Food Starter", cuisine: "Fast Food", description: "Burgers, fries, wings and drinks",
     categories: [
       { name: "Burgers", items: [{ name: "Zinger Burger", price: 650 }, { name: "Beef Smash Burger", price: 890 }, { name: "Chicken Cheese Burger", price: 720 }] },
       { name: "Sides", items: [{ name: "French Fries", price: 350 }, { name: "Chicken Wings (6)", price: 690 }, { name: "Nuggets (8)", price: 550 }] },
@@ -41,7 +41,7 @@ export const MENU_TEMPLATES: MenuTemplate[] = [
     ],
   },
   {
-    id: "tpl_desi", name: "Desi Dhaba", cuisine: "Desi / Pakistani", description: "Karahi, handi, tandoor aur lassi",
+    id: "tpl_desi", name: "Desi Dhaba", cuisine: "Desi / Pakistani", description: "Karahi, handi, tandoor and lassi",
     categories: [
       { name: "Karahi & Handi", items: [{ name: "Chicken Karahi (Half)", price: 1450 }, { name: "Mutton Karahi (Half)", price: 2600 }, { name: "Chicken White Handi", price: 1650 }] },
       { name: "Tandoor", items: [{ name: "Roghni Naan", price: 80 }, { name: "Garlic Naan", price: 120 }, { name: "Roti", price: 30 }] },
@@ -49,7 +49,7 @@ export const MENU_TEMPLATES: MenuTemplate[] = [
     ],
   },
   {
-    id: "tpl_pizza", name: "Pizza House", cuisine: "Pizza", description: "Pizzas, pastas aur garlic bread",
+    id: "tpl_pizza", name: "Pizza House", cuisine: "Pizza", description: "Pizzas, pastas and garlic bread",
     categories: [
       { name: "Pizzas", items: [{ name: "Margherita Pizza", price: 1200 }, { name: "Chicken Tikka Pizza", price: 1450 }, { name: "Fajita Pizza", price: 1450 }] },
       { name: "Pasta", items: [{ name: "Alfredo Pasta", price: 990 }, { name: "Arrabbiata", price: 890 }] },
@@ -57,7 +57,7 @@ export const MENU_TEMPLATES: MenuTemplate[] = [
     ],
   },
   {
-    id: "tpl_cafe", name: "Cafe & Bakery", cuisine: "Cafe", description: "Coffee, shakes, sandwiches aur desserts",
+    id: "tpl_cafe", name: "Cafe & Bakery", cuisine: "Cafe", description: "Coffee, shakes, sandwiches and desserts",
     categories: [
       { name: "Coffee", items: [{ name: "Cappuccino", price: 550 }, { name: "Latte", price: 590 }, { name: "Iced Americano", price: 520 }] },
       { name: "Bites", items: [{ name: "Club Sandwich", price: 750 }, { name: "Croissant", price: 380 }] },
@@ -99,8 +99,8 @@ export function createSeed(): DB {
     id: s.id, name: s.name, slug: s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     tagline: s.cuisine + " at its best", owner: s.owner, email: `${s.owner.split(" ")[1]?.toLowerCase() ?? "owner"}@${s.id.slice(2)}.pk`,
     phone: `0300-${Math.floor(1000000 + rand() * 8999999)}`, city: s.city, address: `Main Boulevard, ${s.city}`, cuisine: s.cuisine,
-    status: s.status, planId: s.planId, themeId: s.themeId, font: DEFAULT_THEMES.find((t) => t.id === s.themeId)?.font ?? "Poppins", logo: "", cover: "",
-    story: `${s.name} ${s.founded} mein ek chhoti si dukaan se shuru hua. Aaj yeh ${s.city} ke mashhoor restaurants mein se ek hai.`,
+    status: s.status, planId: s.planId, themeId: s.themeId, panelThemeId: s.themeId, font: DEFAULT_THEMES.find((t) => t.id === s.themeId)?.font ?? "Poppins", logo: "", cover: "",
+    story: `${s.name} started as a small shop in ${s.founded}. Today it is one of the best-known restaurants in ${s.city}.`,
     foundedYear: s.founded, openingTime: "12:00", closingTime: "23:59", areas: ["Main Hall", "Family Hall", "Rooftop"],
     createdAt: daysAgo(s.months * 30 + 5), features: featuresFromPreset(s.preset),
     permissions: JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)) as Record<RoleKey, string[]>,
@@ -214,10 +214,10 @@ export function createSeed(): DB {
   }));
 
   const plans = [
-    { id: "plan_free", name: "Free (Collaboration)", price: 0, period: "free" as const, description: "FYP collaboration period — bilkul free", features: FEATURE_PRESETS[0].keys, maxTables: 10, maxStaff: 5, popular: false, active: true },
-    { id: "plan_standard", name: "Standard", price: 4999, period: "monthly" as const, description: "Chhote aur medium restaurants ke liye", features: FEATURE_PRESETS[1].keys, maxTables: 25, maxStaff: 15, popular: true, active: true },
-    { id: "plan_pro", name: "Pro", price: 9999, period: "monthly" as const, description: "AI features aur delivery ke saath", features: FEATURE_PRESETS[2].keys.filter((k) => k !== "cameraMonitoring"), maxTables: 60, maxStaff: 40, popular: false, active: true },
-    { id: "plan_enterprise", name: "Enterprise", price: 99999, period: "yearly" as const, description: "Chains aur multi-branch ke liye, sab kuch", features: FEATURE_PRESETS[2].keys, maxTables: 999, maxStaff: 999, popular: false, active: true },
+    { id: "plan_free", name: "Free (Collaboration)", price: 0, period: "free" as const, description: "FYP collaboration period — completely free", features: FEATURE_PRESETS[0].keys, maxTables: 10, maxStaff: 5, popular: false, active: true },
+    { id: "plan_standard", name: "Standard", price: 4999, period: "monthly" as const, description: "For small and medium restaurants", features: FEATURE_PRESETS[1].keys, maxTables: 25, maxStaff: 15, popular: true, active: true },
+    { id: "plan_pro", name: "Pro", price: 9999, period: "monthly" as const, description: "With AI features and delivery", features: FEATURE_PRESETS[2].keys.filter((k) => k !== "cameraMonitoring"), maxTables: 60, maxStaff: 40, popular: false, active: true },
+    { id: "plan_enterprise", name: "Enterprise", price: 99999, period: "yearly" as const, description: "For chains and multi-branch businesses, everything included", features: FEATURE_PRESETS[2].keys, maxTables: 999, maxStaff: 999, popular: false, active: true },
   ];
 
   const invoices: Invoice[] = [];
@@ -257,12 +257,12 @@ export function createSeed(): DB {
     themes: DEFAULT_THEMES.map((t) => ({ ...t })),
     templates: MENU_TEMPLATES.map((t) => JSON.parse(JSON.stringify(t)) as MenuTemplate),
     games: [
-      { id: "gm_ludo", name: "Ludo Star", type: "online-paid", price: 50, players: "2-4", description: "Table pe baithay doston ke saath Ludo", active: true, restaurants: ["r_shan", "r_bbq", "r_burger"], plays: 842 },
-      { id: "gm_snake", name: "Snake & Ladder", type: "offline", price: 0, players: "2-4", description: "Classic saanp seerhi", active: true, restaurants: ["r_shan", "r_bbq", "r_burger", "r_aroma"], plays: 1290 },
+      { id: "gm_ludo", name: "Ludo Star", type: "online-paid", price: 50, players: "2-4", description: "Ludo with friends at the table", active: true, restaurants: ["r_shan", "r_bbq", "r_burger"], plays: 842 },
+      { id: "gm_snake", name: "Snake & Ladder", type: "offline", price: 0, players: "2-4", description: "Classic snakes and ladders", active: true, restaurants: ["r_shan", "r_bbq", "r_burger", "r_aroma"], plays: 1290 },
       { id: "gm_tic", name: "Tic Tac Toe", type: "offline", price: 0, players: "2", description: "Quick 2-player game", active: true, restaurants: ["r_shan", "r_burger", "r_aroma"], plays: 2210 },
-      { id: "gm_quiz", name: "Food Quiz", type: "offline", price: 0, players: "1-6", description: "Khaane ke baare mein mazedaar sawal", active: true, restaurants: ["r_shan", "r_bbq"], plays: 640 },
+      { id: "gm_quiz", name: "Food Quiz", type: "offline", price: 0, players: "1-6", description: "Fun food trivia questions", active: true, restaurants: ["r_shan", "r_bbq"], plays: 640 },
       { id: "gm_carrom", name: "Carrom Online", type: "online-paid", price: 80, players: "2-4", description: "Online carrom board", active: false, restaurants: [], plays: 120 },
-      { id: "gm_memory", name: "Memory Match", type: "offline", price: 0, players: "1", description: "Bachon ke liye cards match", active: true, restaurants: ["r_shan", "r_aroma"], plays: 980 },
+      { id: "gm_memory", name: "Memory Match", type: "offline", price: 0, players: "1", description: "Card matching for kids", active: true, restaurants: ["r_shan", "r_aroma"], plays: 980 },
     ],
     agreements: [
       { id: "agr_1", restaurantId: "r_shan", title: "Restaurant Collaboration & Software Use Agreement", version: "v2", startDate: dateOnly(-300), endDate: dateOnly(65), status: "signed", signedBy: "Haji Aslam", fileName: "shan-agreement.pdf", freeUse: true },
@@ -272,22 +272,22 @@ export function createSeed(): DB {
       { id: "agr_5", restaurantId: "r_pizza", title: "Restaurant Collaboration & Software Use Agreement", version: "v2", startDate: dateOnly(0), endDate: dateOnly(365), status: "draft", signedBy: "", fileName: "", freeUse: true },
     ],
     tickets: [
-      { id: "tk_1", number: "TK-1001", restaurantId: "r_burger", subject: "Kitchen screen pe order late aa raha hai", category: "Technical", priority: "high", status: "open", assignee: "Azfar Rehman", createdAt: daysAgo(0, 3), message: "Kabhi kabhi order 1-2 minute late show hota hai KDS pe.", replies: [] },
-      { id: "tk_2", number: "TK-1002", restaurantId: "r_shan", subject: "Naya menu item add karna hai", category: "Menu", priority: "low", status: "resolved", assignee: "Khawar Abbas", createdAt: daysAgo(3), message: "Mutton Pulao menu mein add kar dein.", replies: [{ id: "rp1", from: "Khawar Abbas", message: "Add kar diya gaya hai.", at: daysAgo(2) }] },
-      { id: "tk_3", number: "TK-1003", restaurantId: "r_bbq", subject: "QR codes dobara print karne hain", category: "QR / Tables", priority: "medium", status: "in-progress", assignee: "Sohaib Ahmed", createdAt: daysAgo(1), message: "Rooftop ke 4 naye tables ke QR chahiye.", replies: [] },
-      { id: "tk_4", number: "TK-1004", restaurantId: "r_dragon", subject: "Account suspend kyun hua?", category: "Billing", priority: "urgent", status: "open", assignee: "", createdAt: daysAgo(0, 6), message: "Hamara system band ho gaya hai, please check karein.", replies: [] },
-      { id: "tk_5", number: "TK-1005", restaurantId: "r_aroma", subject: "Card payment test karni hai", category: "Payments", priority: "medium", status: "open", assignee: "Shaheer Ahmed", createdAt: daysAgo(2), message: "Card machine connect karne mein madad chahiye.", replies: [] },
+      { id: "tk_1", number: "TK-1001", restaurantId: "r_burger", subject: "Orders appear late on the kitchen screen", category: "Technical", priority: "high", status: "open", assignee: "Azfar Rehman", createdAt: daysAgo(0, 3), message: "Sometimes orders show up 1-2 minutes late on the KDS.", replies: [] },
+      { id: "tk_2", number: "TK-1002", restaurantId: "r_shan", subject: "Need to add a new menu item", category: "Menu", priority: "low", status: "resolved", assignee: "Khawar Abbas", createdAt: daysAgo(3), message: "Please add Mutton Pulao to the menu.", replies: [{ id: "rp1", from: "Khawar Abbas", message: "It has been added.", at: daysAgo(2) }] },
+      { id: "tk_3", number: "TK-1003", restaurantId: "r_bbq", subject: "Need to reprint QR codes", category: "QR / Tables", priority: "medium", status: "in-progress", assignee: "Sohaib Ahmed", createdAt: daysAgo(1), message: "We need QR codes for the 4 new rooftop tables.", replies: [] },
+      { id: "tk_4", number: "TK-1004", restaurantId: "r_dragon", subject: "Why was the account suspended?", category: "Billing", priority: "urgent", status: "open", assignee: "", createdAt: daysAgo(0, 6), message: "Our system has stopped working, please check.", replies: [] },
+      { id: "tk_5", number: "TK-1005", restaurantId: "r_aroma", subject: "Need to test card payments", category: "Payments", priority: "medium", status: "open", assignee: "Shaheer Ahmed", createdAt: daysAgo(2), message: "Need help connecting the card machine.", replies: [] },
     ],
     announcements: [
-      { id: "an_1", title: "Naya feature: AI Voice Agent", message: "Ab aap ke customers wait ke dauran AI se baat kar sakte hain.", audience: "All restaurants", restaurants: [], channel: "In-app", status: "sent", scheduledAt: "", createdAt: daysAgo(4) },
-      { id: "an_2", title: "Scheduled maintenance", message: "Sunday raat 2 se 3 baje tak system update hoga.", audience: "All restaurants", restaurants: [], channel: "In-app + SMS", status: "scheduled", scheduledAt: dateOnly(5), createdAt: daysAgo(1) },
+      { id: "an_1", title: "New feature: AI Voice Agent", message: "Your customers can now talk to AI while they wait.", audience: "All restaurants", restaurants: [], channel: "In-app", status: "sent", scheduledAt: "", createdAt: daysAgo(4) },
+      { id: "an_2", title: "Scheduled maintenance", message: "System update on Sunday night from 2 to 3 AM.", audience: "All restaurants", restaurants: [], channel: "In-app + SMS", status: "scheduled", scheduledAt: dateOnly(5), createdAt: daysAgo(1) },
     ],
     notifications: [
-      { id: "nt_1", title: "Naya support ticket", message: "Dragon Wok ne urgent ticket khola hai", type: "danger", read: false, createdAt: daysAgo(0, 6), link: "/support" },
-      { id: "nt_2", title: "Invoice overdue", message: "Dragon Wok ki invoice overdue hai", type: "warning", read: false, createdAt: daysAgo(0, 9), link: "/billing" },
-      { id: "nt_3", title: "Agreement expire ho raha hai", message: "BBQ Tonight ka agreement 5 din mein khatam", type: "warning", read: false, createdAt: daysAgo(1), link: "/agreements" },
-      { id: "nt_4", title: "Restaurant live ho gaya", message: "Burger Lab DGK ab live hai", type: "success", read: true, createdAt: daysAgo(5), link: "/restaurants/r_burger" },
-      { id: "nt_5", title: "Low stock alert", message: "Kai restaurants mein stock kam hai", type: "info", read: true, createdAt: daysAgo(2), link: "/stock" },
+      { id: "nt_1", title: "New support ticket", message: "Dragon Wok opened an urgent ticket", type: "danger", read: false, createdAt: daysAgo(0, 6), link: "/support" },
+      { id: "nt_2", title: "Invoice overdue", message: "Dragon Wok's invoice is overdue", type: "warning", read: false, createdAt: daysAgo(0, 9), link: "/billing" },
+      { id: "nt_3", title: "Agreement is expiring", message: "BBQ Tonight's agreement ends in 5 days", type: "warning", read: false, createdAt: daysAgo(1), link: "/agreements" },
+      { id: "nt_4", title: "Restaurant is now live", message: "Burger Lab DGK is now live", type: "success", read: true, createdAt: daysAgo(5), link: "/restaurants/r_burger" },
+      { id: "nt_5", title: "Low stock alert", message: "Several restaurants are low on stock", type: "info", read: true, createdAt: daysAgo(2), link: "/stock" },
     ],
     team: [
       { id: "tm_1", name: "Mohiyo Din", email: "mohiyodin27@gmail.com", phone: "0300-0000000", role: "super-admin", active: true, lastActive: daysAgo(0) },
@@ -297,26 +297,26 @@ export function createSeed(): DB {
       { id: "tm_5", name: "Shaheer Ahmed", email: "shaheer@dineflow.pk", phone: "0304-4444444", role: "sales", active: true, lastActive: daysAgo(2) },
     ],
     logs: [
-      { id: "lg_1", user: "Mohiyo Din", action: "Restaurant add kiya", target: "Pizza Point", module: "Restaurants", createdAt: daysAgo(0, 1) },
-      { id: "lg_2", user: "Azfar Rehman", action: "Theme change ki", target: "BBQ Tonight → Charcoal BBQ", module: "Branding", createdAt: daysAgo(0, 4) },
-      { id: "lg_3", user: "Mohiyo Din", action: "Restaurant suspend kiya", target: "Dragon Wok", module: "Restaurants", createdAt: daysAgo(1) },
-      { id: "lg_4", user: "Khawar Abbas", action: "Menu item add kiya", target: "Shan-e-Punjab / Mutton Pulao", module: "Menu", createdAt: daysAgo(2) },
-      { id: "lg_5", user: "Sohaib Ahmed", action: "Features update kiye", target: "Burger Lab DGK", module: "Feature Access", createdAt: daysAgo(3) },
+      { id: "lg_1", user: "Mohiyo Din", action: "Added restaurant", target: "Pizza Point", module: "Restaurants", createdAt: daysAgo(0, 1) },
+      { id: "lg_2", user: "Azfar Rehman", action: "Changed theme", target: "BBQ Tonight → Charcoal BBQ", module: "Branding", createdAt: daysAgo(0, 4) },
+      { id: "lg_3", user: "Mohiyo Din", action: "Suspended restaurant", target: "Dragon Wok", module: "Restaurants", createdAt: daysAgo(1) },
+      { id: "lg_4", user: "Khawar Abbas", action: "Added menu item", target: "Shan-e-Punjab / Mutton Pulao", module: "Menu", createdAt: daysAgo(2) },
+      { id: "lg_5", user: "Sohaib Ahmed", action: "Updated features", target: "Burger Lab DGK", module: "Feature Access", createdAt: daysAgo(3) },
     ],
     settings: {
       platformName: "DineFlow", supportEmail: "support@dineflow.pk", supportPhone: "0300-0000000", website: "dineflow.pk", address: "Superior University, Pakistan",
       currency: "PKR", currencySymbol: "Rs", timezone: "Asia/Karachi", language: "English", dateFormat: "DD MMM YYYY",
       defaultTax: 16, defaultServiceCharge: 5, taxName: "GST", ntn: "",
       qrDomain: "dineflow.pk/r", qrStyle: "rounded", qrColor: "#1F2937", qrShowLogo: true, qrLabel: "Scan to order",
-      welcomeEmail: "Assalam o Alaikum {owner}, DineFlow pe {restaurant} ka system tayyar hai!", invoiceEmail: "Aap ki invoice {number} — Rs {amount}, due {date}.",
-      smsOrderReady: "{restaurant}: Aap ka order {number} tayyar hai!", smsReservation: "{restaurant}: {date} {time} ki booking confirm.",
+      welcomeEmail: "Hello {owner}, the {restaurant} system on DineFlow is ready!", invoiceEmail: "Your invoice {number} — Rs {amount}, due {date}.",
+      smsOrderReady: "{restaurant}: Your order {number} is ready!", smsReservation: "{restaurant}: Your booking for {date} {time} is confirmed.",
       minPasswordLength: 8, requireSpecialChar: true, sessionTimeout: 60, twoFactor: false, loginAttempts: 5,
       openaiKey: "", mapsKey: "", stripeKey: "", smsKey: "", elevenlabsKey: "",
       autoBackup: true, backupFrequency: "daily", lastBackup: daysAgo(0, 8), maintenanceMode: false, allowSignups: false,
     },
     ai: {
-      voiceEnabled: true, voiceName: "Ayesha (Female, Urdu)", voiceLanguage: "Urdu + English", personality: "Friendly aur mazaahiya, chhoti chhoti baatein",
-      maxMinutes: 10, questions: ["Aap ki hobbies kya hain?", "Aaj kis khushi mein aaye hain?", "Aap ka favourite khaana kya hai?", "Kya aap ne kabhi khud khaana banaya hai?"],
+      voiceEnabled: true, voiceName: "Ayesha (Female, Urdu)", voiceLanguage: "Urdu + English", personality: "Friendly and humorous, light small talk",
+      maxMinutes: 10, questions: ["What are your hobbies?", "What's the occasion today?", "What's your favourite food?", "Have you ever cooked yourself?"],
       advisorEnabled: true, advisorModel: "Claude / GPT (LLM API)", strategyEnabled: true, voiceOrdering: false, monthlyLimit: 5000,
       usage: { r_shan: 1840, r_bbq: 2650, r_burger: 920, r_aroma: 140 },
     },

@@ -8,7 +8,7 @@ async function main() {
   process.env.AUTO_SEED = "false";
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ["error", "warn"] });
   await app.get(SeedService).run();
-  console.log("✔ Demo data database mein daal diya gaya");
+  console.log("✔ Demo data inserted into the database");
   await app.close();
 }
 void main();

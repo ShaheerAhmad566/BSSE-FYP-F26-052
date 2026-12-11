@@ -17,7 +17,7 @@ export default function StepReview({ s, set }: StepProps) {
     ["Subdomain", `${s.slug}.${db.settings.website}`],
     ["Theme", theme.name],
     ["Tables", `${s.areas.reduce((a, x) => a + x.tables, 0)} tables, ${s.areas.length} areas`],
-    ["Menu", s.menuMode === "template" ? `${tpl?.name} template` : "Khaali"],
+    ["Menu", s.menuMode === "blank" ? "Empty (add later)" : `${s.menu.length} categories • ${s.menu.reduce((a, c) => a + c.items.length, 0)} dishes${s.menuMode === "template" && tpl ? ` (from ${tpl.name})` : ""}`],
     ["Features", `${Object.values(s.features).filter(Boolean).length} features on`],
     ["Staff", `Owner + ${s.staff.filter((x) => x.name).length} staff`],
     ["Plan", db.plans.find((p) => p.id === s.planId)?.name],
@@ -32,7 +32,7 @@ export default function StepReview({ s, set }: StepProps) {
           <Seg value={s.launchStatus} onChange={(v) => set("launchStatus", v)} items={[{ value: "onboarding", label: "Onboarding" }, { value: "testing", label: "Testing" }, { value: "live", label: "Live" }]} />
         </div>
       </div>
-      <ThemePreview theme={{ ...theme, font: s.font }} name={s.name} logo={s.logo} tagline={s.tagline} items={tpl?.categories.flatMap((c) => c.items)} />
+      <ThemePreview theme={{ ...theme, font: s.font }} name={s.name} logo={s.logo} cover={s.cover} tagline={s.tagline} items={tpl?.categories.flatMap((c) => c.items)} />
     </div>
   );
 }

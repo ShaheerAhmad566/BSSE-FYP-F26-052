@@ -9,7 +9,7 @@ export class RestaurantsService {
   /** Customer QR app ke liye public menu: restaurant + theme + active menu */
   async publicMenu(slug: string, tableNumber?: string) {
     const r = await this.ds.getRepository(Restaurant).findOne({ where: { slug } });
-    if (!r || r.status === "suspended") throw new NotFoundException("Restaurant nahi mila ya band hai");
+    if (!r || r.status === "suspended") throw new NotFoundException("Restaurant not found or unavailable");
     const [theme, categories, items, table] = await Promise.all([
       this.ds.getRepository(Theme).findOne({ where: { id: r.themeId } }),
       this.ds.getRepository(MenuCategory).find({ where: { restaurantId: r.id, active: true }, order: { sort: "ASC" } }),
@@ -24,7 +24,7 @@ export class RestaurantsService {
   /** Restaurant ki summary (dashboard / owner app) */
   async summary(id: string) {
     const r = await this.ds.getRepository(Restaurant).findOne({ where: { id } });
-    if (!r) throw new NotFoundException("Restaurant nahi mila");
+    if (!r) throw new NotFoundException("Restaurant not found");
     const since = new Date(); since.setHours(0, 0, 0, 0);
     const [todayOrders, items, tables, staff] = await Promise.all([
       this.ds.getRepository(Order).find({ where: { restaurantId: id, createdAt: MoreThanOrEqual(since) } }),

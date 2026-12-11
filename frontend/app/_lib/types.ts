@@ -48,6 +48,7 @@ export interface Restaurant {
   status: RestaurantStatus;
   planId: string;
   themeId: string;
+  panelThemeId: string; // restaurant admin panel ki apni theme (owner khud chunta hai)
   font: string;
   logo: string;
   cover: string;

@@ -23,8 +23,11 @@ import { Notification } from "./notification.entity";
 import { TeamMember } from "./team-member.entity";
 import { ActivityLog } from "./activity-log.entity";
 import { Setting } from "./setting.entity";
+import { Camera } from "./camera.entity";
+import { CameraIncident } from "./camera-incident.entity";
+import { CameraAgent } from "./camera-agent.entity";
 
-export { Restaurant, MenuCategory, MenuItem, DiningTable, Staff, Discount, Order, Reservation, StockItem, Rider, Delivery, Plan, Invoice, Gateway, Transaction, Theme, MenuTemplate, Game, Agreement, Ticket, Announcement, Notification, TeamMember, ActivityLog, Setting };
+export { Restaurant, MenuCategory, MenuItem, DiningTable, Staff, Discount, Order, Reservation, StockItem, Rider, Delivery, Plan, Invoice, Gateway, Transaction, Theme, MenuTemplate, Game, Agreement, Ticket, Announcement, Notification, TeamMember, ActivityLog, Setting, Camera, CameraIncident, CameraAgent };
 
 // TypeORM ko saari tables ki list
-export const ENTITIES = [Restaurant, MenuCategory, MenuItem, DiningTable, Staff, Discount, Order, Reservation, StockItem, Rider, Delivery, Plan, Invoice, Gateway, Transaction, Theme, MenuTemplate, Game, Agreement, Ticket, Announcement, Notification, TeamMember, ActivityLog, Setting];
+export const ENTITIES = [Restaurant, MenuCategory, MenuItem, DiningTable, Staff, Discount, Order, Reservation, StockItem, Rider, Delivery, Plan, Invoice, Gateway, Transaction, Theme, MenuTemplate, Game, Agreement, Ticket, Announcement, Notification, TeamMember, ActivityLog, Setting, Camera, CameraIncident, CameraAgent];

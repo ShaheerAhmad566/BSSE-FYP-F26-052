@@ -14,7 +14,7 @@ export class CrudService {
 
   private def(name: string) {
     const c = getCollection(name);
-    if (!c) throw new NotFoundException(`Resource "${name}" mojood nahi`);
+    if (!c) throw new NotFoundException(`Resource "${name}" does not exist`);
     return c;
   }
 
@@ -39,7 +39,7 @@ export class CrudService {
   async get(name: string, id: string) {
     const c = this.def(name);
     const row = await this.ds.getRepository(c.entity).findOne({ where: { id } });
-    if (!row) throw new NotFoundException(`${name}/${id} nahi mila`);
+    if (!row) throw new NotFoundException(`${name}/${id} not found`);
     return row;
   }
 
@@ -64,7 +64,7 @@ export class CrudService {
   async remove(name: string, id: string) {
     const c = this.def(name);
     const res = await this.ds.getRepository(c.entity).delete({ id });
-    if (!res.affected) throw new NotFoundException(`${name}/${id} nahi mila`);
+    if (!res.affected) throw new NotFoundException(`${name}/${id} not found`);
     this.realtime.emitAll("db:changed", { collections: [name], clientId: null });
     return { ok: true, id };
   }

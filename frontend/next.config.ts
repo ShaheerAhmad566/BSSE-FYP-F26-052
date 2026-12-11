@@ -3,9 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Allow opening the dev server from phones / other PCs on the same Wi-Fi (camera phone link)
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   partialPrefetching: true,
   experimental: {
-    // Admin panel poora client-side hai — instant navigation check sirf un pages pe jo khud opt-in karein
+    // The admin panel is fully client-side — instant navigation checks only on pages that opt in
     instantInsights: {
       validationLevel: "manual-warning",
     },

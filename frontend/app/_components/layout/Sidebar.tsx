@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Icon from "../ui/Icon";
 import Button from "../ui/Button";
@@ -11,6 +12,7 @@ export default function Sidebar({ collapsed, open, onToggle, onClose }: { collap
   const path = usePathname();
   const router = useRouter();
   const { db } = useStore();
+  const [promo, setPromo] = useState(true); // closed until the next page refresh
   const badges = {
     restaurants: db.restaurants.length,
     tickets: db.tickets.filter((t) => t.status === "open").length,
@@ -46,11 +48,12 @@ export default function Sidebar({ collapsed, open, onToggle, onClose }: { collap
           </div>
         ))}
       </nav>
-      <div className="promo">
+      {promo && <div className="promo">
+        <button type="button" className="promo-close" title="Close" aria-label="Close" onClick={() => setPromo(false)}><Icon name="x" size={14} /></button>
         <Icon name="rocket" size={22} />
-        <p>Naya restaurant onboard karein</p>
+        <p>Onboard a new restaurant</p>
         <Button block size="sm" onClick={() => { onClose(); router.push("/restaurants/new"); }}>Onboard Restaurant</Button>
-      </div>
+      </div>}
     </aside>
   );
 }

@@ -1,6 +1,6 @@
 import type { Theme } from "./types";
 
-// 15 customer-side themes (restaurant ke QR menu ke liye). Admin panel ki apni ek fixed theme hai.
+// 30 customer-side themes for the restaurant QR menu. The admin panel has its own fixed theme.
 export const DEFAULT_THEMES: Theme[] = [
   { id: "th_coral", name: "Coral Sunset", primary: "#E8603C", accent: "#F4A261", background: "#FFF6F2", surface: "#FFFFFF", text: "#2B1D18", radius: 16, font: "Poppins", dark: false },
   { id: "th_royal", name: "Royal Purple", primary: "#6D28D9", accent: "#F59E0B", background: "#FAF5FF", surface: "#FFFFFF", text: "#1E1B4B", radius: 14, font: "Montserrat", dark: false },
@@ -17,4 +17,19 @@ export const DEFAULT_THEMES: Theme[] = [
   { id: "th_sky", name: "Sky Cafe", primary: "#2563EB", accent: "#F97316", background: "#EFF6FF", surface: "#FFFFFF", text: "#172554", radius: 18, font: "Inter", dark: false },
   { id: "th_desi", name: "Desi Dhaba", primary: "#C2410C", accent: "#15803D", background: "#FFF7ED", surface: "#FFFBF5", text: "#3A1A06", radius: 8, font: "Lora", dark: false },
   { id: "th_neon", name: "Neon Night", primary: "#A855F7", accent: "#06B6D4", background: "#09090B", surface: "#18181B", text: "#F4F4F5", radius: 16, font: "Montserrat", dark: true },
+  { id: "th_saffron", name: "Saffron Spice", primary: "#EA580C", accent: "#B91C1C", background: "#FFF8EE", surface: "#FFFFFF", text: "#3B1A08", radius: 14, font: "Poppins", dark: false },
+  { id: "th_olive", name: "Olive Garden", primary: "#4D7C0F", accent: "#CA8A04", background: "#F7F9EE", surface: "#FFFFFF", text: "#1F2A0E", radius: 12, font: "Lora", dark: false },
+  { id: "th_berry", name: "Berry Smoothie", primary: "#BE185D", accent: "#7C3AED", background: "#FDF4FA", surface: "#FFFFFF", text: "#3A0A26", radius: 22, font: "Nunito", dark: false },
+  { id: "th_sushi", name: "Tokyo Sushi", primary: "#B91C1C", accent: "#111827", background: "#FAFAF9", surface: "#FFFFFF", text: "#1C1917", radius: 6, font: "Inter", dark: false },
+  { id: "th_espresso", name: "Dark Espresso", primary: "#D4A373", accent: "#E9C46A", background: "#1C1410", surface: "#2A1F19", text: "#F5EDE6", radius: 14, font: "Playfair Display", dark: true },
+  { id: "th_teal", name: "Teal Lagoon", primary: "#0F766E", accent: "#F59E0B", background: "#ECFEFF", surface: "#FFFFFF", text: "#0B2E2C", radius: 16, font: "Raleway", dark: false },
+  { id: "th_peach", name: "Peach Brunch", primary: "#F97360", accent: "#FDBA74", background: "#FFF5F0", surface: "#FFFFFF", text: "#3A1F17", radius: 24, font: "Nunito", dark: false },
+  { id: "th_emerald", name: "Emerald Night", primary: "#10B981", accent: "#FBBF24", background: "#06201A", surface: "#0E2F27", text: "#ECFDF5", radius: 14, font: "Montserrat", dark: true },
+  { id: "th_marble", name: "Classic Marble", primary: "#1F2937", accent: "#B45309", background: "#F8F8F6", surface: "#FFFFFF", text: "#111827", radius: 8, font: "Playfair Display", dark: false },
+  { id: "th_lavender", name: "Lavender Tea", primary: "#7C3AED", accent: "#EC4899", background: "#F7F3FF", surface: "#FFFFFF", text: "#2A1650", radius: 20, font: "Raleway", dark: false },
+  { id: "th_pizza", name: "Pizza Oven", primary: "#E11D48", accent: "#16A34A", background: "#FFF9F2", surface: "#FFFFFF", text: "#2B1410", radius: 14, font: "Roboto", dark: false },
+  { id: "th_arctic", name: "Arctic Ice", primary: "#0EA5E9", accent: "#6366F1", background: "#F8FCFF", surface: "#FFFFFF", text: "#0F1F33", radius: 18, font: "Inter", dark: false },
+  { id: "th_volcano", name: "Volcano Grill", primary: "#F43F5E", accent: "#FB923C", background: "#140A0A", surface: "#221313", text: "#FFF1F2", radius: 12, font: "Roboto", dark: true },
+  { id: "th_sand", name: "Desert Sand", primary: "#A16207", accent: "#0E7490", background: "#FDF8EF", surface: "#FFFDF8", text: "#2F240E", radius: 10, font: "Lora", dark: false },
+  { id: "th_cyber", name: "Cyber Diner", primary: "#22D3EE", accent: "#F472B6", background: "#0B1020", surface: "#141B30", text: "#E0F2FE", radius: 16, font: "Montserrat", dark: true },
 ];

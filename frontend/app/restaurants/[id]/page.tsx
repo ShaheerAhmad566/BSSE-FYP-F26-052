@@ -57,15 +57,15 @@ export default function RestaurantOverview() {
         </div>
         <div className="card">
           <div className="card-head"><div className="card-title">Active Features</div><Link href={`/restaurants/${r.id}/features`} className="tiny text-primary semi">Manage</Link></div>
-          <div className="flex wrap gap8">{onF.map((f) => <span key={f.key} className="chip">{f.label}</span>)}{!onF.length && <span className="muted small">Koi feature on nahi</span>}</div>
+          <div className="flex wrap gap8">{onF.map((f) => <span key={f.key} className="chip">{f.label}</span>)}{!onF.length && <span className="muted small">No features enabled</span>}</div>
         </div>
         <div className="card">
-          <div className="card-head"><div className="card-title">Latest Orders</div><Link href={`/restaurants/${r.id}/orders`} className="tiny text-primary semi">Sab</Link></div>
+          <div className="card-head"><div className="card-title">Latest Orders</div><Link href={`/restaurants/${r.id}/orders`} className="tiny text-primary semi">All</Link></div>
           <div className="list">
             {orders.slice(0, 5).map((o) => (
               <div key={o.id} className="list-item"><div className="grow"><div className="small semi">{o.number} • {o.table}</div><div className="tiny muted">{fmtDateTime(o.createdAt)}</div></div><div className="right"><div className="small semi">{money(o.total, sym)}</div><Badge status={o.status} /></div></div>
             ))}
-            {!orders.length && <span className="muted small">Abhi koi order nahi</span>}
+            {!orders.length && <span className="muted small">No orders yet</span>}
           </div>
         </div>
       </div>

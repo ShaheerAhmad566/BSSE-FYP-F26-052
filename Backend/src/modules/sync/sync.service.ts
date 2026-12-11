@@ -74,7 +74,7 @@ export class SyncService {
     const c = getCollection(name)!;
     const repo = em.getRepository(c.entity);
     const ids = rows.map((r) => String(r.id ?? "")).filter(Boolean);
-    if (ids.length !== rows.length) throw new BadRequestException(`${name}: har row ka id zaroori hai`);
+    if (ids.length !== rows.length) throw new BadRequestException(`${name}: every row needs an id`);
     const existing = new Set<string>();
     for (let i = 0; i < ids.length; i += CHUNK) {
       const found = await repo.find({ where: { id: In(ids.slice(i, i + CHUNK)) }, select: { id: true } as never });

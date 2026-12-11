@@ -9,8 +9,8 @@ export default function LineChart({ labels, series, height = 220 }: { labels: st
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H}>
       {[0, 0.25, 0.5, 0.75, 1].map((f) => (
         <g key={f}>
-          <line x1={padL} x2={W} y1={y(max * f)} y2={y(max * f)} stroke="#EADFDB" />
-          <text x={padL - 8} y={y(max * f) + 4} textAnchor="end" fontSize="11" fill="#8a7d78">{compact(max * f)}</text>
+          <line x1={padL} x2={W} y1={y(max * f)} y2={y(max * f)} style={{ stroke: "var(--line)" }} />
+          <text x={padL - 8} y={y(max * f) + 4} textAnchor="end" fontSize="11" style={{ fill: "var(--muted)" }}>{compact(max * f)}</text>
         </g>
       ))}
       {series.map((s) => {
@@ -19,11 +19,11 @@ export default function LineChart({ labels, series, height = 220 }: { labels: st
           <g key={s.name}>
             <polygon points={`${x(0)},${H - padB} ${pts} ${x(s.values.length - 1)},${H - padB}`} fill={s.color} opacity="0.08" />
             <polyline points={pts} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinejoin="round" />
-            {s.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3" fill="#fff" stroke={s.color} strokeWidth="2"><title>{`${labels[i]}: ${v}`}</title></circle>)}
+            {s.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3" style={{ fill: "var(--surface)" }} stroke={s.color} strokeWidth="2"><title>{`${labels[i]}: ${v}`}</title></circle>)}
           </g>
         );
       })}
-      {labels.map((l, i) => <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#8a7d78">{l}</text>)}
+      {labels.map((l, i) => <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" style={{ fill: "var(--muted)" }}>{l}</text>)}
     </svg>
   );
 }

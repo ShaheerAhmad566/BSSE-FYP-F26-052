@@ -15,7 +15,7 @@ export default function BackupSettings() {
   const backup = () => {
     downloadText(`dineflow-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(db, null, 2), "application/json");
     setSection("settings", { lastBackup: new Date().toISOString() }, { action: "Backup download", target: "Platform", module: "Settings" });
-    toast("Backup download ho gaya");
+    toast("Backup downloaded");
   };
   return (
     <>
@@ -32,8 +32,8 @@ export default function BackupSettings() {
       <div className="card">
         <div className="card-head"><div className="card-title">Manual Backup & Restore</div></div>
         <div className="grid g3">
-          <div className="inner"><Icon name="download" /><div className="semi mt8">Backup download</div><div className="tiny muted mb12">Saara data JSON file mein</div><Button size="sm" onClick={backup}>Download</Button></div>
-          <div className="inner"><Icon name="upload" /><div className="semi mt8">Restore</div><div className="tiny muted mb12">Backup file se data wapas</div>
+          <div className="inner"><Icon name="download" /><div className="semi mt8">Backup download</div><div className="tiny muted mb12">All data in a JSON file</div><Button size="sm" onClick={backup}>Download</Button></div>
+          <div className="inner"><Icon name="upload" /><div className="semi mt8">Restore</div><div className="tiny muted mb12">Restore data from a backup file</div>
             <Button size="sm" variant="outline" onClick={() => ref.current?.click()}>Upload file</Button>
             <input ref={ref} type="file" accept="application/json" hidden onChange={async (e) => {
               const f = e.target.files?.[0];
@@ -42,12 +42,12 @@ export default function BackupSettings() {
               try {
                 const data = JSON.parse(await f.text()) as DB;
                 if (!Array.isArray(data.restaurants)) throw new Error("bad");
-                if (await confirm({ title: "Data restore karein?", message: "Database ka mojooda data replace ho jayega.", confirmText: "Restore" })) { await importData(data); toast("Data restore ho gaya"); }
-              } catch (err) { toast(err instanceof SyntaxError || (err as Error).message === "bad" ? "Ghalat backup file" : (err as Error).message, "error"); }
+                if (await confirm({ title: "Restore data?", message: "The current database data will be replaced.", confirmText: "Restore" })) { await importData(data); toast("Data restored"); }
+              } catch (err) { toast(err instanceof SyntaxError || (err as Error).message === "bad" ? "Invalid backup file" : (err as Error).message, "error"); }
             }} />
           </div>
-          <div className="inner"><Icon name="refresh" /><div className="semi mt8">Demo data reset</div><div className="tiny muted mb12">Shuru wala sample data</div>
-            <Button size="sm" variant="danger" onClick={async () => { if (await confirm({ title: "Reset karein?", message: "Database ka saara data demo data se replace ho jayega.", confirmText: "Reset" })) { try { await resetData(); toast("Reset ho gaya"); } catch (e) { toast((e as Error).message, "error"); } } }}>Reset</Button>
+          <div className="inner"><Icon name="refresh" /><div className="semi mt8">Demo data reset</div><div className="tiny muted mb12">Initial sample data</div>
+            <Button size="sm" variant="danger" onClick={async () => { if (await confirm({ title: "Reset?", message: "All database data will be replaced with demo data.", confirmText: "Reset" })) { try { await resetData(); toast("Reset complete"); } catch (e) { toast((e as Error).message, "error"); } } }}>Reset</Button>
           </div>
         </div>
       </div>

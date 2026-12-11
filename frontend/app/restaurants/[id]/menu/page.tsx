@@ -15,6 +15,7 @@ export default function MenuTab() {
   const toast = useToast();
   const confirm = useConfirm();
   const [catModal, setCatModal] = useState<{ id?: string; name: string } | null>(null);
+  const [catErr, setCatErr] = useState("");
   const [tplOpen, setTplOpen] = useState(false);
   const [tpl, setTpl] = useState({ id: db.templates[0]?.id ?? "", replace: false });
   const [activeCat, setActiveCat] = useState<string>("");
@@ -25,18 +26,21 @@ export default function MenuTab() {
   const catName = (id: string) => cats.find((c) => c.id === id)?.name ?? "—";
 
   const saveCat = () => {
-    if (!catModal?.name.trim()) return toast("Category ka naam likhein", "error");
-    if (catModal.id) update("categories", catModal.id, { name: catModal.name }, { action: "Category rename ki", target: catModal.name, module: "Menu" });
-    else add("categories", { restaurantId: r.id, name: catModal.name, sort: cats.length + 1, active: true }, { action: "Category add ki", target: `${r.name} / ${catModal.name}`, module: "Menu" });
-    toast("Category save ho gayi");
+    if (!catModal) return;
+    const nm = catModal.name.trim();
+    if (nm.length < 2) return setCatErr(nm ? "Category name must be at least 2 characters" : "Category name is required");
+    if (cats.some((c) => c.id !== catModal.id && c.name.trim().toLowerCase() === nm.toLowerCase())) return setCatErr("A category with this name already exists");
+    if (catModal.id) update("categories", catModal.id, { name: catModal.name }, { action: "Renamed category", target: catModal.name, module: "Menu" });
+    else add("categories", { restaurantId: r.id, name: catModal.name, sort: cats.length + 1, active: true }, { action: "Added category", target: `${r.name} / ${catModal.name}`, module: "Menu" });
+    toast("Category saved");
     setCatModal(null);
   };
   const delCat = async (c: MenuCategory) => {
     const n = items.filter((i) => i.categoryId === c.id).length;
-    if (await confirm({ title: "Category delete karein?", message: `"${c.name}" aur is ke ${n} items delete ho jayenge.` })) {
-      mutate((d) => ({ ...d, categories: d.categories.filter((x) => x.id !== c.id), items: d.items.filter((i) => i.categoryId !== c.id) }), { action: "Category delete ki", target: c.name, module: "Menu" });
+    if (await confirm({ title: "Delete category?", message: `"${c.name}" and its ${n} items will be deleted.` })) {
+      mutate((d) => ({ ...d, categories: d.categories.filter((x) => x.id !== c.id), items: d.items.filter((i) => i.categoryId !== c.id) }), { action: "Deleted category", target: c.name, module: "Menu" });
       if (activeCat === c.id) setActiveCat("");
-      toast("Category delete ho gayi", "info");
+      toast("Category deleted", "info");
     }
   };
   const move = (c: MenuCategory, dir: -1 | 1) => {
@@ -60,7 +64,7 @@ export default function MenuTab() {
           <div className="card-head"><div className="card-title">Categories</div><Button size="sm" icon="plus" onClick={() => setCatModal({ name: "" })}>Add</Button></div>
           <div className="list">
             <button className={cx("list-item")} style={{ borderColor: !activeCat ? "var(--primary)" : undefined }} onClick={() => setActiveCat("")}>
-              <span className="grow small semi" style={{ textAlign: "left" }}>Sab items</span><span className="chip">{items.length}</span>
+              <span className="grow small semi" style={{ textAlign: "left" }}>All items</span><span className="chip">{items.length}</span>
             </button>
             {cats.map((c, i) => (
               <div key={c.id} className="list-item" style={{ borderColor: activeCat === c.id ? "var(--primary)" : undefined, cursor: "pointer", padding: "8px 8px 8px 12px" }} onClick={() => setActiveCat(c.id)}>
@@ -75,7 +79,7 @@ export default function MenuTab() {
               </div>
             ))}
           </div>
-          <Button variant="outline" block className="mt12" icon="template" onClick={() => setTplOpen(true)}>Template apply karein</Button>
+          <Button variant="outline" block className="mt12" icon="template" onClick={() => setTplOpen(true)}>Apply template</Button>
         </div>
         <div className="flex col gap16" style={{ minWidth: 0 }}>
           <CrudPage
@@ -96,14 +100,14 @@ export default function MenuTab() {
               { key: "available", label: "Available", render: (i: MenuItem) => <Toggle small checked={i.available} onChange={(v) => { update("items", i.id, { available: v }); toast(v ? "Available" : "Out of stock", "info"); }} /> },
             ]}
             fields={[
-              { name: "name", label: "Item ka naam", required: true },
+              { name: "name", label: "Item name", required: true },
               { name: "categoryId", label: "Category", type: "select", required: true, options: () => cats.map((c) => ({ value: c.id, label: c.name })) },
-              { name: "price", label: `Price (${sym})`, type: "number", required: true },
-              { name: "prepTime", label: "Prep time (min)", type: "number" },
+              { name: "price", label: `Price (${sym})`, type: "number", required: true, min: 1 },
+              { name: "prepTime", label: "Prep time (min)", type: "number", min: 1, max: 180 },
               { name: "description", label: "Description", type: "textarea" },
-              { name: "variants", label: "Variants (comma se)", placeholder: "Regular, Large" },
-              { name: "addons", label: "Add-ons (comma se)", placeholder: "Extra Cheese, Dip" },
-              { name: "image", label: "Image", type: "image" },
+              { name: "variants", label: "Variants (comma separated)", placeholder: "Regular, Large" },
+              { name: "addons", label: "Add-ons (comma separated)", placeholder: "Extra Cheese, Dip" },
+              { name: "image", label: "Item photo", type: "image", imageKind: "item" },
               { name: "available", label: "Available", type: "toggle" },
               { name: "popular", label: "Popular tag", type: "toggle" },
               { name: "isVeg", label: "Vegetarian", type: "toggle" },
@@ -113,20 +117,20 @@ export default function MenuTab() {
         </div>
       </div>
 
-      <Modal open={!!catModal} onClose={() => setCatModal(null)} title={catModal?.id ? "Category edit" : "Nayi category"} size="sm"
+      <Modal open={!!catModal} onClose={() => { setCatModal(null); setCatErr(""); }} title={catModal?.id ? "Category edit" : "New category"} size="sm"
         footer={<><Button variant="ghost" onClick={() => setCatModal(null)}>Cancel</Button><Button onClick={saveCat}>Save</Button></>}>
-        <Field label="Naam"><Input value={catModal?.name ?? ""} onChange={(v) => setCatModal((c) => (c ? { ...c, name: v } : c))} autoFocus onKeyDown={(e) => e.key === "Enter" && saveCat()} /></Field>
+        <Field label="Name" required error={catErr}><Input value={catModal?.name ?? ""} onChange={(v) => { setCatErr(""); setCatModal((c) => (c ? { ...c, name: v } : c)); }} autoFocus onKeyDown={(e) => e.key === "Enter" && saveCat()} /></Field>
       </Modal>
 
-      <Modal open={tplOpen} onClose={() => setTplOpen(false)} title="Menu template apply karein"
+      <Modal open={tplOpen} onClose={() => setTplOpen(false)} title="Apply menu template"
         footer={<><Button variant="ghost" onClick={() => setTplOpen(false)}>Cancel</Button><Button onClick={() => {
-          mutate((d) => applyTemplate(d, r.id, tpl.id, tpl.replace), { action: "Menu template apply kiya", target: r.name, module: "Menu" });
-          toast("Template apply ho gaya"); setTplOpen(false); setActiveCat("");
+          mutate((d) => applyTemplate(d, r.id, tpl.id, tpl.replace), { action: "Applied menu template", target: r.name, module: "Menu" });
+          toast("Template applied"); setTplOpen(false); setActiveCat("");
         }}>Apply</Button></>}>
         <div className="flex col gap12">
           <Field label="Template"><Select value={tpl.id} onChange={(v) => setTpl({ ...tpl, id: v })} options={db.templates.map((t) => ({ value: t.id, label: `${t.name} (${t.cuisine})` }))} /></Field>
-          <div className="toggle-row"><div><div className="semi">Purana menu replace karein</div><div className="tiny muted">Off ho to naye items purane ke saath add honge</div></div><Toggle checked={tpl.replace} onChange={(v) => setTpl({ ...tpl, replace: v })} /></div>
-          {tpl.replace && items.length > 0 && <div className="small text-red">Dhyan dein: {items.length} purane items delete ho jayenge.</div>}
+          <div className="toggle-row"><div><div className="semi">Replace the existing menu</div><div className="tiny muted">When off, new items are added alongside the existing ones</div></div><Toggle checked={tpl.replace} onChange={(v) => setTpl({ ...tpl, replace: v })} /></div>
+          {tpl.replace && items.length > 0 && <div className="small text-red">Note: {items.length} existing items will be deleted.</div>}
         </div>
       </Modal>
     </>

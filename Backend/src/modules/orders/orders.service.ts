@@ -12,7 +12,7 @@ export class OrdersService {
   /** Customer QR se order — kitchen screen pe foran pohanchta hai */
   async place(dto: PlaceOrderDto) {
     const r = await this.ds.getRepository(Restaurant).findOne({ where: { id: dto.restaurantId } });
-    if (!r) throw new NotFoundException("Restaurant nahi mila");
+    if (!r) throw new NotFoundException("Restaurant not found");
     // agla order number: sab se bara number + 1
     const [{ max }] = await this.ds.query(`SELECT COALESCE(MAX(CAST(SUBSTRING("number" FROM '[0-9]+$') AS INT)), 1000) AS max FROM "orders"`);
     const order = this.ds.getRepository(Order).create({
@@ -29,7 +29,7 @@ export class OrdersService {
   async setField(id: string, patch: { status?: string; payment?: string }) {
     const repo = this.ds.getRepository(Order);
     const o = await repo.findOne({ where: { id } });
-    if (!o) throw new NotFoundException("Order nahi mila");
+    if (!o) throw new NotFoundException("Order not found");
     await repo.update({ id }, patch);
     const updated = { ...o, ...patch };
     this.realtime.emitRestaurant(o.restaurantId, "order:updated", updated);

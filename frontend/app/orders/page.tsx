@@ -7,7 +7,7 @@ export default function OrdersPage() {
   const q = useSearchParams().get("q") ?? "";
   return (
     <>
-      <PageHeader title="Orders Monitor" subtitle="Saare restaurants ke orders — live status, payments aur details" />
+      <PageHeader title="Orders Monitor" subtitle="Orders across all restaurants — live status, payments and details" />
       <OrdersModule key={q} initialQuery={q} />
     </>
   );

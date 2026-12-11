@@ -1,0 +1,22 @@
+{
+  "api_url": "https://YOUR-BACKEND-DOMAIN/api",
+  "agent_key": "PASTE_KEY_FROM_RESTAURANT_PANEL",
+  "stream_port": 8765,
+  "model": "yolo11n-pose.pt",
+  "imgsz": 640,
+  "conf": 0.35,
+  "device": "",
+  "process_fps": 12,
+  "preview_fps": 2,
+  "pre_seconds": 8,
+  "post_seconds": 6,
+  "max_clip_seconds": 60,
+  "data_dir": "data",
+  "thresholds": {
+    "aggr_on": 0.55,
+    "aggr_off": 0.35,
+    "aggr_min_on_s": 0.6,
+    "hand_raise_s": 1.5
+  },
+  "local_cameras": []
+}

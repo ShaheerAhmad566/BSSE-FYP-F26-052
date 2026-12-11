@@ -13,6 +13,7 @@ export default function FeatureAccessPage() {
   const [group, setGroup] = useState<string>(FEATURE_GROUPS[0]);
   const [bulk, setBulk] = useState(false);
   const [bulkState, setBulkState] = useState({ preset: FEATURE_PRESETS[1].id, restaurants: [] as string[], mode: "replace" });
+  const [bulkErr, setBulkErr] = useState("");
   const feats = FEATURES.filter((f) => f.group === group);
 
   const setOne = (rid: string, key: string, v: boolean) => {
@@ -21,12 +22,12 @@ export default function FeatureAccessPage() {
       { action: `${FEATURES.find((f) => f.key === key)?.label} ${v ? "on" : "off"}`, target: r?.name ?? "", module: "Feature Access" });
   };
   const setColumn = (key: string, v: boolean) => {
-    mutate((d) => ({ ...d, restaurants: d.restaurants.map((x) => ({ ...x, features: { ...x.features, [key]: v } })) }), { action: `${FEATURES.find((f) => f.key === key)?.label} sab ke liye ${v ? "on" : "off"}`, target: "All restaurants", module: "Feature Access" });
-    toast(`Sab restaurants: ${v ? "ON" : "OFF"}`, "info");
+    mutate((d) => ({ ...d, restaurants: d.restaurants.map((x) => ({ ...x, features: { ...x.features, [key]: v } })) }), { action: `${FEATURES.find((f) => f.key === key)?.label} for all ${v ? "on" : "off"}`, target: "All restaurants", module: "Feature Access" });
+    toast(`All restaurants: ${v ? "ON" : "OFF"}`, "info");
   };
   const applyBulk = () => {
     const p = FEATURE_PRESETS.find((x) => x.id === bulkState.preset);
-    if (!p || !bulkState.restaurants.length) return toast("Restaurants select karein", "error");
+    if (!p || !bulkState.restaurants.length) { setBulkErr("Select at least one restaurant"); return; }
     mutate((d) => ({
       ...d, restaurants: d.restaurants.map((x) => {
         if (!bulkState.restaurants.includes(x.id)) return x;
@@ -34,8 +35,8 @@ export default function FeatureAccessPage() {
         p.keys.forEach((k) => (f[k] = true));
         return { ...x, features: f, featuresDone: true };
       }),
-    }), { action: `Preset "${p.name}" apply kiya`, target: `${bulkState.restaurants.length} restaurants`, module: "Feature Access" });
-    toast(`${bulkState.restaurants.length} restaurants update ho gaye`);
+    }), { action: `Applied preset "${p.name}"`, target: `${bulkState.restaurants.length} restaurants`, module: "Feature Access" });
+    toast(`${bulkState.restaurants.length} restaurants updated`);
     setBulk(false);
   };
 
@@ -44,7 +45,7 @@ export default function FeatureAccessPage() {
 
   return (
     <>
-      <PageHeader title="Feature Access" subtitle="Har restaurant ko kaun sa module mile — POS, KDS, delivery, AI, games sab yahan se control"
+      <PageHeader title="Feature Access" subtitle="Control which modules each restaurant gets — POS, KDS, delivery, AI, games, all from here"
         actions={<Button icon="layers" onClick={() => setBulk(true)}>Bulk apply preset</Button>} />
       <div className="grid g4">
         <StatCard label="Total Modules" value={FEATURES.length} icon="toggle" />
@@ -54,7 +55,7 @@ export default function FeatureAccessPage() {
       </div>
       <Tabs value={group} onChange={setGroup} items={FEATURE_GROUPS.map((g) => ({ value: g, label: g, count: FEATURES.filter((f) => f.group === g).length }))} />
       <div className="card">
-        <div className="card-head"><div><div className="card-title">{group} — Access Matrix</div><div className="card-sub">Cell pe click karke on/off karein. Column header se sab ke liye.</div></div></div>
+        <div className="card-head"><div><div className="card-title">{group} — Access Matrix</div><div className="card-sub">Click a cell to toggle on/off. Use the column header to toggle for all.</div></div></div>
         <div className="table-wrap">
           <table className="tbl matrix">
             <thead>
@@ -94,14 +95,14 @@ export default function FeatureAccessPage() {
           ))}
         </div>
       </div>
-      <Modal open={bulk} onClose={() => setBulk(false)} title="Preset kai restaurants pe apply karein"
+      <Modal open={bulk} onClose={() => setBulk(false)} title="Apply a preset to multiple restaurants"
         footer={<><Button variant="ghost" onClick={() => setBulk(false)}>Cancel</Button><Button onClick={applyBulk}>Apply</Button></>}>
         <div className="flex col gap12">
           <Field label="Preset"><Select value={bulkState.preset} onChange={(v) => setBulkState({ ...bulkState, preset: v })} options={FEATURE_PRESETS.map((p) => ({ value: p.id, label: `${p.name} (${p.keys.length})` }))} /></Field>
-          <Field label="Mode"><Select value={bulkState.mode} onChange={(v) => setBulkState({ ...bulkState, mode: v })} options={[{ value: "replace", label: "Replace — sirf preset wale on" }, { value: "merge", label: "Merge — purane bhi on rahein" }]} /></Field>
-          <Field label="Restaurants">
-            <MultiSelect value={bulkState.restaurants} onChange={(v) => setBulkState({ ...bulkState, restaurants: v })} options={db.restaurants.map((r) => ({ value: r.id, label: r.name }))} />
-            <div><button className="tiny text-primary semi" onClick={() => setBulkState({ ...bulkState, restaurants: db.restaurants.map((r) => r.id) })}>Sab select karein</button></div>
+          <Field label="Mode"><Select value={bulkState.mode} onChange={(v) => setBulkState({ ...bulkState, mode: v })} options={[{ value: "replace", label: "Replace — only the preset's modules on" }, { value: "merge", label: "Merge — keep existing modules on" }]} /></Field>
+          <Field label="Restaurants" required error={bulkErr}>
+            <MultiSelect value={bulkState.restaurants} onChange={(v) => { setBulkErr(""); setBulkState({ ...bulkState, restaurants: v }); }} options={db.restaurants.map((r) => ({ value: r.id, label: r.name }))} />
+            <div><button className="tiny text-primary semi" onClick={() => { setBulkErr(""); setBulkState({ ...bulkState, restaurants: db.restaurants.map((r) => r.id) }); }}>Select all</button></div>
           </Field>
         </div>
       </Modal>

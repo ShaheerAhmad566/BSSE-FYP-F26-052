@@ -58,7 +58,7 @@ export default function OrdersModule({ restaurantId, initialQuery = "" }: { rest
 
       <Drawer open={!!open} onClose={() => setOpenId(null)} title={`Order ${open?.number ?? ""}`}
         footer={open && <>
-          {open.status !== "cancelled" && open.status !== "completed" && <Button variant="danger" onClick={async () => { if (await confirm({ title: "Order cancel karein?", message: "Customer ko notify kiya jayega.", confirmText: "Cancel order" })) setStatus(open, "cancelled"); }}>Cancel order</Button>}
+          {open.status !== "cancelled" && open.status !== "completed" && <Button variant="danger" onClick={async () => { if (await confirm({ title: "Cancel order?", message: "The customer will be notified.", confirmText: "Cancel order" })) setStatus(open, "cancelled"); }}>Cancel order</Button>}
           <Button variant="ghost" icon="printer" onClick={() => window.print()}>Print</Button>
         </>}>
         {open && (
@@ -92,14 +92,14 @@ export default function OrdersModule({ restaurantId, initialQuery = "" }: { rest
             {open.payment === "unpaid" && open.status !== "cancelled" && (
               <div className="inner flex center gap8">
                 <span className="small grow">Payment pending</span>
-                <Select className="sm" value="" placeholder="Paid mark karein..." options={opts(["cash", "card", "jazzcash", "easypaisa"])} onChange={(v) => { if (v) { update("orders", open.id, { payment: v as Order["payment"] }); toast("Payment mark ho gayi"); } }} />
+                <Select className="sm" value="" placeholder="Mark as paid..." options={opts(["cash", "card", "jazzcash", "easypaisa"])} onChange={(v) => { if (v) { update("orders", open.id, { payment: v as Order["payment"] }); toast("Payment recorded"); } }} />
               </div>
             )}
           </div>
         )}
       </Drawer>
 
-      <FormModal open={creating} onClose={() => setCreating(false)} title="Test order banayein"
+      <FormModal open={creating} onClose={() => setCreating(false)} title="Create test order"
         initial={{ restaurantId: restaurantId ?? db.restaurants[0]?.id ?? "", customer: "Test Customer", type: "dine-in", table: "T-01", items: 2, total: 1500, seating: "Family" }}
         fields={[
           ...(restaurantId ? [] : [{ name: "restaurantId", label: "Restaurant", type: "select" as const, required: true, options: restaurantOptions }]),
@@ -107,13 +107,13 @@ export default function OrdersModule({ restaurantId, initialQuery = "" }: { rest
           { name: "type", label: "Type", type: "select", options: opts(["dine-in", "takeaway", "delivery"]) },
           { name: "table", label: "Table" },
           { name: "seating", label: "Seating", type: "select", options: opts(["Single", "Couple", "Friends", "Family"]) },
-          { name: "items", label: "Items", type: "number" },
-          { name: "total", label: `Amount (${sym})`, type: "number", required: true },
+          { name: "items", label: "Items", type: "number", min: 1 },
+          { name: "total", label: `Amount (${sym})`, type: "number", required: true, min: 1 },
         ]}
         onSubmit={(v) => {
           const num = `DF-${1000 + db.orders.length + Math.floor(Math.random() * 90)}`;
-          add("orders", { id: uid("ord"), number: num, restaurantId: v.restaurantId, table: v.type === "dine-in" ? v.table : "—", type: v.type, customer: v.customer, items: Number(v.items), total: Number(v.total), status: "pending", payment: "unpaid", createdAt: new Date().toISOString(), seating: v.seating }, { action: "Test order banaya", target: num, module: "Orders" });
-          toast(`Order ${num} ban gaya`);
+          add("orders", { id: uid("ord"), number: num, restaurantId: v.restaurantId, table: v.type === "dine-in" ? v.table : "—", type: v.type, customer: v.customer, items: Number(v.items), total: Number(v.total), status: "pending", payment: "unpaid", createdAt: new Date().toISOString(), seating: v.seating }, { action: "Created test order", target: num, module: "Orders" });
+          toast(`Order ${num} created`);
           setCreating(false);
         }} />
     </>

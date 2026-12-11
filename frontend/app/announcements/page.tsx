@@ -12,12 +12,12 @@ export default function AnnouncementsPage() {
   const toast = useToast();
   const isNew = useSearchParams().get("new") === "1";
   const sendNow = (a: Announcement) => {
-    update("announcements", a.id, { status: "sent", createdAt: new Date().toISOString() }, { action: "Announcement bheja", target: a.title, module: "Announcements" });
-    mutate((d) => ({ ...d, notifications: [{ id: uid("nt"), title: "Announcement bheja gaya", message: a.title, type: "success", read: false, createdAt: new Date().toISOString(), link: "/announcements" }, ...d.notifications] }));
-    toast(`"${a.title}" bhej diya gaya`);
+    update("announcements", a.id, { status: "sent", createdAt: new Date().toISOString() }, { action: "Sent announcement", target: a.title, module: "Announcements" });
+    mutate((d) => ({ ...d, notifications: [{ id: uid("nt"), title: "Announcement sent", message: a.title, type: "success", read: false, createdAt: new Date().toISOString(), link: "/announcements" }, ...d.notifications] }));
+    toast(`"${a.title}" sent`);
   };
   return (
-    <CrudPage key={String(isNew)} startCreating={isNew} collection="announcements" itemName="Announcement" module="Announcements" titleKey="title" title="Announcements" subtitle="Restaurants ko updates, maintenance notices aur naye features ki khabar"
+    <CrudPage key={String(isNew)} startCreating={isNew} collection="announcements" itemName="Announcement" module="Announcements" titleKey="title" title="Announcements" subtitle="Updates, maintenance notices and new feature news for restaurants"
       defaults={() => ({ title: "", message: "", audience: "All restaurants", restaurants: [], channel: "In-app", status: "draft", scheduledAt: "", createdAt: new Date().toISOString() })}
       searchKeys={["title", "message"]}
       filters={[{ key: "status", label: "Status", options: opts(["draft", "scheduled", "sent"]) }]}

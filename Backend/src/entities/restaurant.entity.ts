@@ -42,6 +42,10 @@ export class Restaurant {
   @Column({ type: "text", default: "" })
   themeId!: string;
 
+  // restaurant admin panel ki theme (owner khud chunta hai)
+  @Column({ type: "text", default: "th_coral" })
+  panelThemeId!: string;
+
   @Column({ type: "text", default: "Poppins" })
   font!: string;
 

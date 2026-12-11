@@ -195,11 +195,11 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
       return (
         <div className="loader">
           <div className="card" style={{ maxWidth: 480, textAlign: "center", padding: 32 }}>
-            <div className="h2">Backend se connect nahi ho saka</div>
-            <p className="muted small mt8">Backend folder mein <code>npm run start:dev</code> chalayein, phir Retry dabayein.<br />Error: {loadError}</p>
+            <div className="h2">Could not connect to the backend</div>
+            <p className="muted small mt8">Run <code>npm run start:dev</code> in the Backend folder, then press Retry.<br />Error: {loadError}</p>
             <div className="flex gap8 mt16" style={{ justifyContent: "center" }}>
               <button className="btn btn-primary" onClick={() => void load()}>Retry</button>
-              <button className="btn btn-ghost" onClick={() => { localStorage.setItem(OFFLINE_KEY, "1"); location.reload(); }}>Offline demo chalayein</button>
+              <button className="btn btn-ghost" onClick={() => { localStorage.setItem(OFFLINE_KEY, "1"); location.reload(); }}>Run offline demo</button>
             </div>
           </div>
         </div>
@@ -212,7 +212,7 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
       {offline && (
         <div className="no-print" style={{ background: "#1f1a18", color: "#fff", fontSize: 12.5, padding: "6px 16px", textAlign: "center" }}>
           Offline demo mode — data sirf is browser mein save ho raha hai.{" "}
-          <button style={{ textDecoration: "underline", color: "#fff" }} onClick={() => { localStorage.removeItem(OFFLINE_KEY); location.reload(); }}>Backend se connect karein</button>
+          <button style={{ textDecoration: "underline", color: "#fff" }} onClick={() => { localStorage.removeItem(OFFLINE_KEY); location.reload(); }}>Connect to backend</button>
         </div>
       )}
       {children}

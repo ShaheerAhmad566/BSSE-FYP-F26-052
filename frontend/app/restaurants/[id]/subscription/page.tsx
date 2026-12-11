@@ -22,9 +22,9 @@ export default function SubscriptionTab() {
     toast(`Plan: ${p.name}`);
   };
   const generate = () => {
-    if (!current || !current.price) return toast("Free plan ki invoice nahi banti", "error");
-    add("invoices", { id: uid("inv"), number: `DF-INV-${100 + db.invoices.length + 1}`, restaurantId: r.id, planId: current.id, amount: current.price, issueDate: todayISO(), dueDate: todayISO(10), status: "unpaid", notes: "" }, { action: "Invoice banayi", target: r.name, module: "Billing" });
-    toast("Invoice ban gayi");
+    if (!current || !current.price) return toast("Free plans do not get invoices", "error");
+    add("invoices", { id: uid("inv"), number: `DF-INV-${100 + db.invoices.length + 1}`, restaurantId: r.id, planId: current.id, amount: current.price, issueDate: todayISO(), dueDate: todayISO(10), status: "unpaid", notes: "" }, { action: "Created invoice", target: r.name, module: "Billing" });
+    toast("Invoice created");
   };
 
   return (
@@ -39,7 +39,7 @@ export default function SubscriptionTab() {
           <div className="small flex between"><span>Tables</span><b>{tables} / {current?.maxTables}</b></div>
           <div className="small flex between mt4"><span>Staff</span><b>{staff} / {current?.maxStaff}</b></div>
           <div className="small flex between mt4"><span>Features</span><b>{current?.features.length} / {FEATURES.length}</b></div>
-          <Button block className="mt16" icon="receipt" onClick={generate}>Invoice generate karein</Button>
+          <Button block className="mt16" icon="receipt" onClick={generate}>Generate invoice</Button>
         </div>
         <div className="card span2">
           <div className="card-head"><div className="card-title">Plan Change</div></div>

@@ -6,6 +6,7 @@ export const NAV: NavGroup[] = [
     { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
     { href: "/restaurants", label: "Restaurants", icon: "store", badge: "restaurants" },
     { href: "/restaurants/new", label: "Add Restaurant", icon: "plus" },
+    { href: "/restaurant-admin", label: "Restaurant Panels", icon: "grid" },
   ] },
   { label: "Control", items: [
     { href: "/feature-access", label: "Feature Access", icon: "toggle" },

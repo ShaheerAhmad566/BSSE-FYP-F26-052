@@ -97,7 +97,7 @@ export default function DataTable<T extends { id: string }>(p: Props<T>) {
       )}
 
       {filtered.length === 0 ? (
-        <div className="table-wrap"><EmptyState title={p.emptyTitle ?? "Koi record nahi mila"} text="Filter change karein ya naya add karein" action={p.emptyAction} /></div>
+        <div className="table-wrap"><EmptyState title={p.emptyTitle ?? "No records found"} text="Change the filter or add a new one" action={p.emptyAction} /></div>
       ) : (
         <div className="table-wrap">
           <table className="tbl">

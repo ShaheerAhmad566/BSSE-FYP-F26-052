@@ -16,20 +16,20 @@ export default function BarChart({ labels, values, height = 220, format = compac
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} style={{ overflow: "visible" }}>
       <defs>
         <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#F4B8A6" />
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#F8CFC2" strokeWidth="3" />
+          <rect width="6" height="6" style={{ fill: "var(--primary-200)" }} />
+          <line x1="0" y1="0" x2="0" y2="6" style={{ stroke: "var(--primary-100)" }} strokeWidth="3" />
         </pattern>
         <pattern id="hatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#E8603C" />
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#EE7A5B" strokeWidth="3" />
+          <rect width="6" height="6" style={{ fill: "var(--primary)" }} />
+          <line x1="0" y1="0" x2="0" y2="6" style={{ stroke: "color-mix(in srgb, var(--primary) 80%, white)" }} strokeWidth="3" />
         </pattern>
       </defs>
       {[0, 1, 2, 3, 4].map((i) => {
         const v = (nice / 4) * i;
         return (
           <g key={i}>
-            <line x1={padL} x2={W} y1={y(v)} y2={y(v)} stroke="#EADFDB" strokeDasharray={i ? "0" : "0"} />
-            <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#8a7d78">{format(v)}</text>
+            <line x1={padL} x2={W} y1={y(v)} y2={y(v)} style={{ stroke: "var(--line)" }} />
+            <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" style={{ fill: "var(--muted)" }}>{format(v)}</text>
           </g>
         );
       })}
@@ -40,8 +40,8 @@ export default function BarChart({ labels, values, height = 220, format = compac
           <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} style={{ cursor: "pointer" }}>
             <rect x={padL + cw * i} y={padT} width={cw} height={H - padT - padB} fill="transparent" />
             <rect x={x} y={y(v)} width={bw} height={Math.max(2, H - padB - y(v))} rx="7" fill={on ? "url(#hatch2)" : "url(#hatch)"} />
-            {on && <text x={x + bw / 2} y={y(v) - 8} textAnchor="middle" fontSize="12" fontWeight="700" fill="#1f1a18">{format(v)}</text>}
-            <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="11.5" fill={on ? "#1f1a18" : "#8a7d78"} fontWeight={on ? 700 : 400}>{labels[i]}</text>
+            {on && <text x={x + bw / 2} y={y(v) - 8} textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: "var(--text)" }}>{format(v)}</text>}
+            <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="11.5" style={{ fill: on ? "var(--text)" : "var(--muted)" }} fontWeight={on ? 700 : 400}>{labels[i]}</text>
           </g>
         );
       })}

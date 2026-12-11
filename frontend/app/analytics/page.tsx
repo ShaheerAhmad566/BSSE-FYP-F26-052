@@ -5,7 +5,7 @@ import AnalyticsModule from "../_components/modules/AnalyticsModule";
 export default function AnalyticsPage() {
   return (
     <>
-      <PageHeader title="Platform Analytics" subtitle="Poore DineFlow platform ki sales, orders aur trends" />
+      <PageHeader title="Platform Analytics" subtitle="Sales, orders and trends across the whole DineFlow platform" />
       <AnalyticsModule />
     </>
   );

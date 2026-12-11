@@ -1,6 +1,18 @@
-// Backend (NestJS) se baat karne ke helpers
-// Backend URL frontend/.env.local mein: NEXT_PUBLIC_API_URL=http://localhost:4000/api
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api").replace(/\/$/, "");
+// Helpers for talking to the NestJS backend
+// Backend URL in frontend/.env.local: NEXT_PUBLIC_API_URL=http://localhost:4000/api
+const RAW_API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api").replace(/\/$/, "");
+/** When the app is opened from another device on the Wi-Fi (e.g. a phone at http://192.168.1.5:3000),
+ *  "localhost" would point at that device — so use the same host the page was opened from. */
+function resolveApi(raw: string) {
+  if (typeof window === "undefined") return raw;
+  try {
+    const u = new URL(raw);
+    const h = window.location.hostname;
+    if ((u.hostname === "localhost" || u.hostname === "127.0.0.1") && h && h !== "localhost" && h !== "127.0.0.1") { u.hostname = h; return u.toString().replace(/\/$/, ""); }
+  } catch { /* keep raw */ }
+  return raw;
+}
+export const API_URL = resolveApi(RAW_API);
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -17,7 +29,7 @@ export async function api<T = unknown>(path: string, options: { method?: string;
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError(0, "Backend se connect nahi ho saka");
+    throw new ApiError(0, "Could not connect to the backend");
   }
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;

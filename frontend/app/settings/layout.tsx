@@ -16,7 +16,7 @@ const TABS = [
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <PageHeader title="Platform Settings" subtitle="Poore DineFlow platform ki settings" />
+      <PageHeader title="Platform Settings" subtitle="Settings for the entire DineFlow platform" />
       <LinkTabs items={TABS} />
       {children}
     </>

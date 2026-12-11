@@ -21,6 +21,7 @@ const PATHS: Record<string, string[]> = {
   x: ["M18 6L6 18", "M6 6l12 12"],
   check: ["M20 6L9 17l-5-5"],
   chevronDown: ["M6 9l6 6 6-6"],
+  chevronUp: ["M18 15l-6-6-6 6"],
   chevronRight: ["M9 18l6-6-6-6"],
   chevronLeft: ["M15 18l-6-6 6-6"],
   arrowUp: ["M12 19V5", "M5 12l7-7 7 7"],

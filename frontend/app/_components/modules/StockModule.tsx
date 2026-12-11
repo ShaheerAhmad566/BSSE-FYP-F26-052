@@ -23,7 +23,7 @@ export default function StockModule({ restaurantId, title }: { restaurantId?: st
   const adjust = (s: StockItem, delta: number) => { update("stock", s.id, { quantity: Math.max(0, s.quantity + delta) }, { action: `Stock ${delta > 0 ? "in" : "out"} ${Math.abs(delta)}`, target: s.name, module: "Stock" }); toast(`${s.name}: ${delta > 0 ? "+" : ""}${delta} ${s.unit}`); };
   return (
     <CrudPage collection="stock" itemName="Stock Item" module="Stock" titleKey="name" scope={restaurantId ? { restaurantId } : undefined}
-      title={title} subtitle={title ? "Saare restaurants ka inventory, expiry aur waste" : undefined}
+      title={title} subtitle={title ? "Inventory, expiry and waste across all restaurants" : undefined}
       defaults={{ restaurantId: restaurantId ?? db.restaurants[0]?.id ?? "", name: "", unit: "kg", quantity: 0, minLevel: 5, costPerUnit: 0, expiry: todayISO(30), supplier: "", wasted: 0 }}
       stats={() => (
         <div className="grid g4">
@@ -54,14 +54,14 @@ export default function StockModule({ restaurantId, title }: { restaurantId?: st
       </>)}
       fields={[
         ...(restaurantId ? [] : [{ name: "restaurantId", label: "Restaurant", type: "select" as const, required: true, options: restaurantOptions }]),
-        { name: "name", label: "Item naam", required: true },
+        { name: "name", label: "Item name", required: true },
         { name: "unit", label: "Unit", type: "select", options: ["kg", "g", "litre", "pcs", "packet", "dozen"].map((u) => ({ value: u, label: u })) },
         { name: "quantity", label: "Quantity", type: "number" },
         { name: "minLevel", label: "Min level (alert)", type: "number" },
         { name: "costPerUnit", label: `Cost per unit (${sym})`, type: "number" },
         { name: "expiry", label: "Expiry date", type: "date" },
         { name: "supplier", label: "Supplier" },
-        { name: "wasted", label: "Waste (is mahine)", type: "number" },
+        { name: "wasted", label: "Waste (this month)", type: "number" },
       ]} />
   );
 }

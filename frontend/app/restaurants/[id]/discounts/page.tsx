@@ -34,10 +34,10 @@ export default function DiscountsTab() {
           { key: "active", label: "On", render: (d: Discount) => <Toggle small checked={d.active} onChange={(v) => update("discounts", d.id, { active: v })} /> },
         ]}
         fields={[
-          { name: "name", label: "Offer ka naam", required: true },
+          { name: "name", label: "Offer name", required: true },
           { name: "code", label: "Promo code", placeholder: "FAMILY15" },
           { name: "type", label: "Type", type: "select", options: [{ value: "percent", label: "Percentage (%)" }, { value: "fixed", label: `Fixed (${sym})` }] },
-          { name: "value", label: "Value", type: "number", required: true },
+          { name: "value", label: "Value", type: "number", required: true, min: 1, validate: (x: number, all: Record<string, unknown>) => (all.type === "percent" && x > 100 ? "Percentage cannot be more than 100" : "") },
           { name: "minOrder", label: "Minimum order", type: "number" },
           { name: "appliesTo", label: "Applies to", type: "select", options: () => [{ value: "All items", label: "All items" }, ...cats] },
           { name: "startDate", label: "Start date", type: "date" },

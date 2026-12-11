@@ -5,7 +5,7 @@ import DeliveryModule from "../_components/modules/DeliveryModule";
 export default function DeliveryPage() {
   return (
     <>
-      <PageHeader title="Delivery & Riders" subtitle="Saare restaurants ki deliveries, riders aur live tracking" />
+      <PageHeader title="Delivery & Riders" subtitle="Deliveries, riders and live tracking across all restaurants" />
       <DeliveryModule />
     </>
   );

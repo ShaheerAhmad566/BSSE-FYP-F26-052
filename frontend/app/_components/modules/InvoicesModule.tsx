@@ -18,7 +18,7 @@ export default function InvoicesModule({ restaurantId, title, autoOpen }: { rest
   return (
     <>
       <CrudPage collection="invoices" itemName="Invoice" module="Billing" titleKey="number" scope={restaurantId ? { restaurantId } : undefined}
-        title={title} subtitle={title ? "Restaurants ki subscription invoices aur payments" : undefined}
+        title={title} subtitle={title ? "Restaurant subscription invoices and payments" : undefined}
         startCreating={autoOpen}
         defaults={() => {
           const rid = restaurantId ?? db.restaurants[0]?.id ?? "";
@@ -46,14 +46,14 @@ export default function InvoicesModule({ restaurantId, title, autoOpen }: { rest
         ]}
         onRowClick={(i: Invoice) => setView(i)}
         extraActions={(i: Invoice) => (<>
-          {i.status !== "paid" && <Button size="xs" variant="soft" onClick={() => { update("invoices", i.id, { status: "paid" }, { action: "Invoice paid mark ki", target: i.number, module: "Billing" }); toast("Paid mark ho gayi"); }}>Mark paid</Button>}
+          {i.status !== "paid" && <Button size="xs" variant="soft" onClick={() => { update("invoices", i.id, { status: "paid" }, { action: "Marked invoice as paid", target: i.number, module: "Billing" }); toast("Marked as paid"); }}>Mark paid</Button>}
           <Button size="xs" variant="ghost" onClick={() => setView(i)}>View</Button>
         </>)}
         fields={[
           ...(restaurantId ? [] : [{ name: "restaurantId", label: "Restaurant", type: "select" as const, required: true, options: restaurantOptions }]),
           { name: "number", label: "Invoice number", required: true },
           { name: "planId", label: "Plan", type: "select", options: (d) => d.plans.map((p) => ({ value: p.id, label: p.name })) },
-          { name: "amount", label: `Amount (${sym})`, type: "number", required: true },
+          { name: "amount", label: `Amount (${sym})`, type: "number", required: true, min: 1 },
           { name: "issueDate", label: "Issue date", type: "date" },
           { name: "dueDate", label: "Due date", type: "date" },
           { name: "status", label: "Status", type: "select", options: opts(["paid", "unpaid", "overdue", "cancelled"]) },

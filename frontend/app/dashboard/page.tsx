@@ -73,9 +73,9 @@ export default function DashboardPage() {
   const alerts = [
     ...db.invoices.filter((i) => i.status === "overdue").map((i) => ({ icon: "receipt", text: `Invoice ${i.number} overdue`, href: "/billing", tone: "red" })),
     ...db.tickets.filter((t) => t.priority === "urgent" && t.status !== "resolved" && t.status !== "closed").map((t) => ({ icon: "ticket", text: `Urgent ticket: ${t.subject}`, href: "/support", tone: "red" })),
-    ...db.agreements.filter((a) => a.status === "signed" && new Date(a.endDate).getTime() - now < 15 * 86400000).map((a) => ({ icon: "fileSign", text: `Agreement jaldi expire: ${db.restaurants.find((r) => r.id === a.restaurantId)?.name}`, href: "/agreements", tone: "orange" })),
+    ...db.agreements.filter((a) => a.status === "signed" && new Date(a.endDate).getTime() - now < 15 * 86400000).map((a) => ({ icon: "fileSign", text: `Agreements expiring soon: ${db.restaurants.find((r) => r.id === a.restaurantId)?.name}`, href: "/agreements", tone: "orange" })),
     ...db.agreements.filter((a) => a.status === "sent" || a.status === "draft").map((a) => ({ icon: "fileSign", text: `Agreement ${a.status}: ${db.restaurants.find((r) => r.id === a.restaurantId)?.name}`, href: "/agreements", tone: "orange" })),
-    { icon: "box", text: `${db.stock.filter((x) => x.quantity <= x.minLevel).length} items low stock pe`, href: "/stock", tone: "orange" },
+    { icon: "box", text: `${db.stock.filter((x) => x.quantity <= x.minLevel).length} items low on stock`, href: "/stock", tone: "orange" },
   ];
 
   const pipeline = (["onboarding", "testing", "live", "suspended"] as const).map((st) => ({ st, list: db.restaurants.filter((r) => r.status === st) }));
@@ -97,11 +97,11 @@ export default function DashboardPage() {
                 <Seg value={range} onChange={setRange} items={[{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]} />
               </div>
               <div className="big">{money(chart.values[chart.values.length - 1] ?? 0, sym)}</div>
-              <div className="tiny muted mb8"><span className={s.monthTrend >= 0 ? "text-green" : "text-red"}>{s.monthTrend >= 0 ? "↑" : "↓"} {Math.abs(s.monthTrend).toFixed(1)}%</span> pichlay mahine se • avg {money(avg, sym)}</div>
+              <div className="tiny muted mb8"><span className={s.monthTrend >= 0 ? "text-green" : "text-red"}>{s.monthTrend >= 0 ? "↑" : "↓"} {Math.abs(s.monthTrend).toFixed(1)}%</span> vs last month • avg {money(avg, sym)}</div>
               <BarChart labels={chart.labels} values={chart.values} height={210} />
             </div>
             <div className="card">
-              <div className="card-head"><div className="card-title">Top Restaurants</div><Link href="/analytics" className="tiny text-primary semi">Sab</Link></div>
+              <div className="card-head"><div className="card-title">Top Restaurants</div><Link href="/analytics" className="tiny text-primary semi">All</Link></div>
               <div className="list">
                 {top.map(({ r, v, pct }) => (
                   <Link key={r.id} href={`/restaurants/${r.id}`} className="list-item">
@@ -118,7 +118,7 @@ export default function DashboardPage() {
 
           <div className="card">
             <div className="card-head">
-              <div className="card-title">Recent Orders (sab restaurants)</div>
+              <div className="card-title">Recent orders (all restaurants)</div>
               <div className="flex gap8 center">
                 <Seg value={ordRange} onChange={setOrdRange} items={[{ value: "daily", label: "Daily" }, { value: "weekly", label: "Weekly" }, { value: "monthly", label: "Monthly" }]} />
                 <Button size="sm" variant="ghost" onClick={() => router.push("/orders")}>View all</Button>
@@ -138,7 +138,7 @@ export default function DashboardPage() {
                       <td><Badge status={o.status} /></td>
                     </tr>
                   ))}
-                  {!recent.length && <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24 }}>Is range mein koi order nahi</td></tr>}
+                  {!recent.length && <tr><td colSpan={6} className="muted" style={{ textAlign: "center", padding: 24 }}>No orders in this range</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -146,7 +146,7 @@ export default function DashboardPage() {
 
           <div className="card">
             <div className="card-head">
-              <div><div className="card-title">Restaurants Setup Progress</div><div className="card-sub">Har restaurant ka system kitna tayyar hai</div></div>
+              <div><div className="card-title">Restaurants Setup Progress</div><div className="card-sub">How ready each restaurant&apos;s system is</div></div>
               <Button size="sm" icon="plus" onClick={() => router.push("/restaurants/new")}>Add Restaurant</Button>
             </div>
             <div className="grid g2">

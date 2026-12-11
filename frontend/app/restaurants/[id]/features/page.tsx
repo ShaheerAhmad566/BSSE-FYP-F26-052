@@ -16,14 +16,14 @@ export default function FeaturesTab() {
     update("restaurants", r.id, { features, featuresDone: true }, { action: msg, target: r.name, module: "Feature Access" });
   };
   const toggle = (key: string, v: boolean) => {
-    setFeatures({ ...r.features, [key]: v }, `${FEATURES.find((f) => f.key === key)?.label} ${v ? "on" : "off"} kiya`);
+    setFeatures({ ...r.features, [key]: v }, `${FEATURES.find((f) => f.key === key)?.label} ${v ? "on" : "off"}`);
     toast(`${FEATURES.find((f) => f.key === key)?.label} ${v ? "ON" : "OFF"}`, "info");
   };
   const applyKeys = (keys: string[], name: string) => {
     const f = allFeatures(false);
     keys.forEach((k) => (f[k] = true));
-    setFeatures(f, `"${name}" apply kiya`);
-    toast(`${name} apply ho gaya`);
+    setFeatures(f, `Applied "${name}"`);
+    toast(`${name} applied`);
   };
   const setPerm = (role: RoleKey, perm: string, v: boolean) => {
     const cur = r.permissions[role] ?? [];
@@ -34,12 +34,12 @@ export default function FeaturesTab() {
     <>
       <div className="card">
         <div className="card-head">
-          <div><div className="card-title">Module Access</div><div className="card-sub">Restaurant ke admin panel aur customer app mein kaun se features chalein — {on}/{FEATURES.length} on</div></div>
+          <div><div className="card-title">Module Access</div><div className="card-sub">Which features run in the restaurant&apos;s admin panel and customer app — {on}/{FEATURES.length} on</div></div>
           <div className="flex gap8 wrap">
             <Dropdown trigger={<Button variant="outline" icon="layers">Preset apply</Button>} items={FEATURE_PRESETS.map((p) => ({ label: p.name, onClick: () => applyKeys(p.keys, p.name) }))} />
-            {plan && <Button variant="ghost" onClick={() => applyKeys(plan.features, `${plan.name} plan features`)}>Plan ke mutabiq</Button>}
-            <Button variant="ghost" onClick={() => applyKeys(FEATURES.map((f) => f.key), "Sab on")}>Sab on</Button>
-            <Button variant="ghost" onClick={() => applyKeys([], "Sab off")}>Sab off</Button>
+            {plan && <Button variant="ghost" onClick={() => applyKeys(plan.features, `${plan.name} plan features`)}>Per plan</Button>}
+            <Button variant="ghost" onClick={() => applyKeys(FEATURES.map((f) => f.key), "All on")}>All on</Button>
+            <Button variant="ghost" onClick={() => applyKeys([], "All off")}>All off</Button>
           </div>
         </div>
         <div className="flex col gap16">
@@ -49,7 +49,7 @@ export default function FeaturesTab() {
               <div className="grid g3" style={{ gap: 8 }}>
                 {FEATURES.filter((f) => f.group === g).map((f) => (
                   <ToggleRow key={f.key} title={f.label} desc={f.description} checked={!!r.features[f.key]} onChange={(v) => toggle(f.key, v)}
-                    extra={<>{f.beta && <Badge tone="purple">Beta</Badge>}{plan && !plan.features.includes(f.key) && <Badge tone="gray">Plan se bahar</Badge>}</>} />
+                    extra={<>{f.beta && <Badge tone="purple">Beta</Badge>}{plan && !plan.features.includes(f.key) && <Badge tone="gray">Outside plan</Badge>}</>} />
                 ))}
               </div>
             </div>
@@ -59,8 +59,8 @@ export default function FeaturesTab() {
 
       <div className="card">
         <div className="card-head">
-          <div><div className="card-title">Role Permissions</div><div className="card-sub">Restaurant ke staff ke har role ko kya access hai</div></div>
-          <Button variant="ghost" icon="refresh" onClick={() => { update("restaurants", r.id, { permissions: JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)) }); toast("Default permissions wapas"); }}>Default</Button>
+          <div><div className="card-title">Role Permissions</div><div className="card-sub">What each staff role in the restaurant can access</div></div>
+          <Button variant="ghost" icon="refresh" onClick={() => { update("restaurants", r.id, { permissions: JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)) }); toast("Restore default permissions"); }}>Default</Button>
         </div>
         <div className="table-wrap">
           <table className="tbl matrix">

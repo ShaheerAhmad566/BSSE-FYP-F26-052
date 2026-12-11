@@ -11,10 +11,10 @@ export default function DonutChart({ data, size = 200, thickness = 22, center }:
   return (
     <div style={{ position: "relative", width: size, height: size, margin: "0 auto" }}>
       <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F5ECE8" strokeWidth={thickness} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" style={{ stroke: "var(--track)" }} strokeWidth={thickness} />
         {data.map((d, i) => {
           const len = Math.max(0, (d.value / total) * C - gap);
-          return <circle key={i} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={d.color} strokeWidth={thickness} strokeDasharray={`${len} ${C}`} strokeDashoffset={-offsets[i]} strokeLinecap="round" />;
+          return <circle key={i} cx={size / 2} cy={size / 2} r={r} fill="none" style={{ stroke: d.color }} strokeWidth={thickness} strokeDasharray={`${len} ${C}`} strokeDashoffset={-offsets[i]} strokeLinecap="round" />;
         })}
       </svg>
       {center && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center" }}><div>{center}</div></div>}

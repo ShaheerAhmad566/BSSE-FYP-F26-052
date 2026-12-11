@@ -34,10 +34,10 @@ export function fmtDateTime(iso: string): string {
 
 export function timeAgo(iso: string): string {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (diff < 60) return "abhi";
-  if (diff < 3600) return `${Math.floor(diff / 60)} min pehle`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} ghante pehle`;
-  return `${Math.floor(diff / 86400)} din pehle`;
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
+  return `${Math.floor(diff / 86400)} days ago`;
 }
 
 export function todayISO(offsetDays = 0): string {

@@ -40,17 +40,17 @@ export default function RestaurantLayout({ children }: { children: ReactNode }) 
   const r = db.restaurants.find((x) => x.id === id);
 
   if (!r) {
-    return <div className="card"><EmptyState icon="store" title="Restaurant nahi mila" text="Ho sakta hai delete ho chuka ho" action={<Button onClick={() => router.push("/restaurants")}>Restaurants list</Button>} /></div>;
+    return <div className="card"><EmptyState icon="store" title="Restaurant not found" text="It may have been deleted" action={<Button onClick={() => router.push("/restaurants")}>Restaurants list</Button>} /></div>;
   }
   const theme = db.themes.find((t) => t.id === r.themeId) ?? db.themes[0];
   const pct = setupPercent(db, r);
-  const setStatus = (status: RestaurantStatus) => { update("restaurants", r.id, { status }, { action: `Status "${status}" kiya`, target: r.name, module: "Restaurants" }); toast(`Status: ${status}`); };
+  const setStatus = (status: RestaurantStatus) => { update("restaurants", r.id, { status }, { action: `Set status to "${status}"`, target: r.name, module: "Restaurants" }); toast(`Status: ${status}`); };
 
   return (
     <>
       <div className="crumbs"><Link href="/restaurants">Restaurants</Link><Icon name="chevronRight" size={12} /><span>{r.name}</span></div>
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-        <div style={{ height: 96, background: r.cover ? `url(${r.cover}) center/cover` : `linear-gradient(120deg, ${theme.primary}, ${theme.accent})` }} />
+        <div style={{ height: 96, background: r.cover ? `url("${r.cover}") center/cover no-repeat` : `linear-gradient(120deg, ${theme.primary}, ${theme.accent})` }} />
         <div className="flex wrap gap16" style={{ padding: "0 20px 18px", marginTop: -34, alignItems: "flex-end" }}>
           <span style={{ border: "4px solid #fff", borderRadius: 16, display: "inline-flex" }}><Avatar name={r.name} src={r.logo} size="xl" square color={theme.primary} /></span>
           <div className="grow" style={{ minWidth: 220 }}>
@@ -60,28 +60,29 @@ export default function RestaurantLayout({ children }: { children: ReactNode }) 
           <div style={{ width: 200 }}><div className="tiny muted mb8">Setup {pct}%</div><Progress value={pct} /></div>
           <div className="flex gap8 no-print">
             <Button variant="ghost" icon="qr" onClick={() => setPreview(true)}>Preview</Button>
+            <Button variant="outline" icon="grid" onClick={() => window.open(`/restaurant-admin/${r.id}/dashboard`, "_blank")}>Restaurant Panel</Button>
             <Dropdown trigger={<Button variant="primary" icon="chevronDown">Actions</Button>} items={[
               { label: "Go live", icon: "rocket", onClick: () => setStatus("live"), hidden: r.status === "live" },
               { label: "Testing mode", icon: "zap", onClick: () => setStatus("testing"), hidden: r.status === "testing" },
               { label: "Onboarding", icon: "clock", onClick: () => setStatus("onboarding"), hidden: r.status === "onboarding" },
-              { label: "Duplicate", icon: "copy", onClick: () => { mutate((d) => duplicateRestaurant(d, r.id), { action: "Restaurant duplicate kiya", target: r.name, module: "Restaurants" }); toast("Copy ban gayi"); router.push("/restaurants"); } },
+              { label: "Duplicate", icon: "copy", onClick: () => { mutate((d) => duplicateRestaurant(d, r.id), { action: "Duplicated restaurant", target: r.name, module: "Restaurants" }); toast("Copy created"); router.push("/restaurants"); } },
               { label: "Suspend", icon: "power", danger: true, onClick: () => setStatus("suspended"), hidden: r.status === "suspended" },
               { label: "Delete restaurant", icon: "trash", danger: true, onClick: async () => {
-                if (await confirm({ title: "Restaurant delete karein?", message: `"${r.name}" ka saara data delete ho jayega.` })) {
+                if (await confirm({ title: "Delete restaurant?", message: `All data of "${r.name}" will be deleted.` })) {
                   router.push("/restaurants");
-                  mutate((d) => deleteRestaurantCascade(d, r.id), { action: "Restaurant delete kiya", target: r.name, module: "Restaurants" });
-                  toast("Delete ho gaya", "info");
+                  mutate((d) => deleteRestaurantCascade(d, r.id), { action: "Deleted restaurant", target: r.name, module: "Restaurants" });
+                  toast("Deleted", "info");
                 }
               } },
             ]} />
           </div>
         </div>
       </div>
-      {r.status === "suspended" && <div className="card" style={{ background: "var(--red-bg)", color: "var(--red)", padding: 12 }}><b>Suspended:</b> is restaurant ka system band hai. Customers order nahi kar sakte. <button className="semi" style={{ textDecoration: "underline" }} onClick={() => setStatus("live")}>Dobara activate karein</button></div>}
+      {r.status === "suspended" && <div className="card" style={{ background: "var(--red-bg)", color: "var(--red)", padding: 12 }}><b>Suspended:</b> this restaurant&apos;s system is disabled. Customers cannot place orders. <button className="semi" style={{ textDecoration: "underline" }} onClick={() => setStatus("live")}>Reactivate</button></div>}
       <LinkTabs items={TABS.map((t) => ({ ...t, href: `/restaurants/${r.id}${t.href}` }))} />
       {children}
       <Modal open={preview} onClose={() => setPreview(false)} title="Customer QR view" size="sm">
-        <ThemePreview theme={{ ...theme, font: r.font }} name={r.name} logo={r.logo} tagline={r.tagline} items={db.items.filter((i) => i.restaurantId === r.id)} />
+        <ThemePreview theme={{ ...theme, font: r.font }} name={r.name} logo={r.logo} cover={r.cover} tagline={r.tagline} items={db.items.filter((i) => i.restaurantId === r.id)} />
       </Modal>
     </>
   );

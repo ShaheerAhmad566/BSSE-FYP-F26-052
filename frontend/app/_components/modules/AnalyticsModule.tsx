@@ -57,7 +57,7 @@ export default function AnalyticsModule({ restaurantId }: { restaurantId?: strin
       <div className="grid g2">
         <div className="card"><div className="card-head"><div className="card-title">Peak Hours (12 PM - 11 PM)</div></div><BarChart labels={hours.map((h) => `${h % 12 || 12}${h < 24 && h >= 12 ? "p" : "a"}`)} values={byHour} format={(n) => String(Math.round(n))} /></div>
         {restaurantId ? (
-          <div className="card"><div className="card-head"><div className="card-title">Popular Items</div></div>{topItems.length ? <HBars data={topItems} format={(n) => `${n} orders`} /> : <span className="muted small">Koi popular item set nahi</span>}</div>
+          <div className="card"><div className="card-head"><div className="card-title">Popular Items</div></div>{topItems.length ? <HBars data={topItems} format={(n) => `${n} orders`} /> : <span className="muted small">No popular items set</span>}</div>
         ) : (
           <div className="card"><div className="card-head"><div className="card-title">Restaurant-wise Revenue</div></div><HBars data={perRestaurant} format={(n) => money(n, sym)} /></div>
         )}

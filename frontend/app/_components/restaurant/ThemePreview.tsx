@@ -1,18 +1,19 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */ // images data-URL / external QR hain, next/image ki zaroorat nahi
+import { fontStack } from "../../_lib/features";
+/* eslint-disable @next/next/no-img-element */ // data-URL / external images, next/image not needed
 import type { Theme } from "../../_lib/types";
 import { initials } from "../../_lib/utils";
 
 // Customer QR menu ka mobile preview — selected theme ke saath
-export default function ThemePreview({ theme, name, logo, items = [], table = "T-01", tagline }: { theme: Theme; name: string; logo?: string; items?: { name: string; price: number }[]; table?: string; tagline?: string }) {
+export default function ThemePreview({ theme, name, logo, cover, items = [], table = "T-01", tagline }: { theme: Theme; name: string; logo?: string; cover?: string; items?: { name: string; price: number }[]; table?: string; tagline?: string }) {
   const list = items.length ? items.slice(0, 4) : [{ name: "Chicken Karahi", price: 1450 }, { name: "Zinger Burger", price: 650 }, { name: "Mint Margarita", price: 390 }];
   const r = theme.radius;
   return (
     <div className="phone">
-      <div className="phone-screen" style={{ background: theme.background, color: theme.text, fontFamily: theme.font + ", sans-serif" }}>
-        <div style={{ background: theme.primary, color: "#fff", padding: "22px 16px 18px" }}>
+      <div className="phone-screen" style={{ background: theme.background, color: theme.text, fontFamily: fontStack(theme.font) }}>
+        <div style={{ background: cover ? `linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.6)), url("${cover}") center/cover no-repeat` : theme.primary, color: "#fff", padding: cover ? "58px 16px 14px" : "22px 16px 18px", transition: "padding .2s" }}>
           <div className="flex center gap8">
-            <div style={{ width: 40, height: 40, borderRadius: r, background: "rgba(255,255,255,.25)", display: "grid", placeItems: "center", fontWeight: 800, overflow: "hidden" }}>
+            <div style={{ width: 40, height: 40, borderRadius: r, background: cover ? theme.primary : "rgba(255,255,255,.25)", border: cover ? "2px solid #fff" : undefined, display: "grid", placeItems: "center", fontWeight: 800, overflow: "hidden" }}>
               {logo ? <img src={logo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initials(name || "R")}
             </div>
             <div>

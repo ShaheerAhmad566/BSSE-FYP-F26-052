@@ -27,24 +27,24 @@ export default function StaffTab() {
         searchKeys={["name", "email", "phone"]}
         filters={[{ key: "role", label: "Role", options: roleOpts }, { key: "active", label: "Status", options: [{ value: "true", label: "Active" }, { value: "false", label: "Inactive" }], value: (s: Staff) => String(s.active) }]}
         columns={[
-          { key: "name", label: "Naam", render: (s: Staff) => <div className="flex center gap8"><Avatar name={s.name} size="sm" /><div><div className="semi">{s.name}</div><div className="tiny muted">{s.email}</div></div></div> },
+          { key: "name", label: "Name", render: (s: Staff) => <div className="flex center gap8"><Avatar name={s.name} size="sm" /><div><div className="semi">{s.name}</div><div className="tiny muted">{s.email}</div></div></div> },
           { key: "phone", label: "Phone" },
           { key: "role", label: "Role", render: (s: Staff) => <Badge tone={s.role === "owner" ? "purple" : "blue"}>{s.role}</Badge> },
           { key: "pin", label: "Login PIN", render: (s: Staff) => <code>{s.pin}</code> },
           { key: "joinedAt", label: "Joined", render: (s: Staff) => fmtDate(s.joinedAt) },
-          { key: "active", label: "Active", render: (s: Staff) => <Toggle small checked={s.active} onChange={(v) => { update("staff", s.id, { active: v }); toast(v ? "Account active" : "Account band", "info"); }} /> },
+          { key: "active", label: "Active", render: (s: Staff) => <Toggle small checked={s.active} onChange={(v) => { update("staff", s.id, { active: v }); toast(v ? "Account active" : "Disable account", "info"); }} /> },
         ]}
         extraActions={(s: Staff) => (
-          <button className="act" title="PIN reset" onClick={(e) => { e.stopPropagation(); const pin = String(Math.floor(1000 + Math.random() * 9000)); update("staff", s.id, { pin }, { action: "PIN reset kiya", target: s.name, module: "Staff" }); toast(`${s.name} ka naya PIN: ${pin}`); }}>
+          <button className="act" title="PIN reset" onClick={(e) => { e.stopPropagation(); const pin = String(Math.floor(1000 + Math.random() * 9000)); update("staff", s.id, { pin }, { action: "Reset PIN", target: s.name, module: "Staff" }); toast(`New PIN for ${s.name}: ${pin}`); }}>
             <Icon name="key" size={16} />
           </button>
         )}
         fields={[
-          { name: "name", label: "Naam", required: true },
+          { name: "name", label: "Name", required: true },
           { name: "role", label: "Role", type: "select", required: true, options: roleOpts },
           { name: "email", label: "Email", type: "email" },
           { name: "phone", label: "Phone", type: "tel" },
-          { name: "pin", label: "Login PIN (4 digit)", help: "Khaali chhorein to khud ban jayega" },
+          { name: "pin", label: "Login PIN (4 digit)", help: "Leave empty to generate automatically" },
           { name: "active", label: "Active", type: "toggle" },
         ]} />
     </>

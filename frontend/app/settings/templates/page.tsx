@@ -4,7 +4,7 @@ import SettingsForm from "../../_components/modules/SettingsForm";
 export default function TemplateSettings() {
   return (
     <SettingsForm title="Email & SMS Templates" subtitle="Variables: {owner} {restaurant} {number} {amount} {date} {time}" fields={[
-      { name: "welcomeEmail", label: "Welcome email (naya restaurant)", type: "textarea" },
+      { name: "welcomeEmail", label: "Welcome email (new restaurant)", type: "textarea", required: true },
       { name: "invoiceEmail", label: "Invoice email", type: "textarea" },
       { name: "smsOrderReady", label: "SMS — order ready", type: "textarea" },
       { name: "smsReservation", label: "SMS — reservation confirm", type: "textarea" },

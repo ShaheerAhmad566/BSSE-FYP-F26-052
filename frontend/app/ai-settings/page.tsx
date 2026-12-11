@@ -5,6 +5,7 @@ import { useStore } from "../_lib/store";
 import { useDraft } from "../_lib/hooks";
 import { Button, Field, IconAction, Input, NumberInput, PageHeader, Progress, SaveBar, Select, StatCard, Toggle, ToggleRow, useToast } from "../_components/ui";
 import { RestaurantCell } from "../_components/data/helpers";
+import { useValidation, v } from "../_lib/validate";
 
 
 export default function AISettingsPage() {
@@ -12,13 +13,14 @@ export default function AISettingsPage() {
   const toast = useToast();
   const { draft: d, set, dirty, reset, commit } = useDraft(db.ai);
   const [q, setQ] = useState("");
-  const [chat, setChat] = useState<{ me: boolean; text: string }[]>([{ me: false, text: `Assalam o Alaikum! Main ${db.ai.voiceName.split(" ")[0]} hoon. ${db.ai.questions[0] ?? "Aap kaise hain?"}` }]);
+  const [chat, setChat] = useState<{ me: boolean; text: string }[]>([{ me: false, text: `Hello! I am ${db.ai.voiceName.split(" ")[0]}. ${db.ai.questions[0] ?? "How are you?"}` }]);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [adv, setAdv] = useState({ restaurantId: db.restaurants[0]?.id ?? "", question: "Meri sales kaise barh sakti hai?", answer: "", source: "", loading: false });
+  const [adv, setAdv] = useState({ restaurantId: db.restaurants[0]?.id ?? "", question: "How can I increase my sales?", answer: "", source: "", loading: false });
   const totalUsage = Object.values(d.usage).reduce((a, b) => a + b, 0);
 
-  const save = () => { setSection("ai", d, { action: "AI settings update", target: "AI", module: "AI" }); commit(); toast("AI settings save"); };
+  const vd = useValidation(d, (x) => ({ maxMinutes: v.range(x.maxMinutes, 1, 60, "Max conversation"), monthlyLimit: v.min(x.monthlyLimit, 0, "Monthly request limit") }));
+  const save = () => { if (!vd.validate()) return toast("Please fix the highlighted fields", "error"); setSection("ai", d, { action: "AI settings update", target: "AI", module: "AI" }); commit(); toast("AI settings save"); };
   // Backend ka /api/ai/chat — API key ho to asli LLM, warna offline jawab
   const send = async () => {
     if (!msg.trim() || busy) return;
@@ -52,49 +54,49 @@ export default function AISettingsPage() {
 
   return (
     <>
-      <PageHeader title="AI Settings" subtitle="AI Voice Agent, Business Advisor aur Strategy Guide ki settings" />
+      <PageHeader title="AI Settings" subtitle="Settings for the AI Voice Agent, Business Advisor and Strategy Guide" />
       <div className="grid g4">
         <StatCard label="Voice agent restaurants" value={db.restaurants.filter((r) => r.features.aiVoiceAgent).length} icon="mic" />
         <StatCard label="Advisor restaurants" value={db.restaurants.filter((r) => r.features.aiAdvisor).length} icon="bot" />
-        <StatCard label="Is mahine AI requests" value={totalUsage.toLocaleString()} icon="sparkles" />
+        <StatCard label="AI requests this month" value={totalUsage.toLocaleString()} icon="sparkles" />
         <StatCard label="Monthly limit" value={d.monthlyLimit.toLocaleString()} icon="zap" />
       </div>
       <div className="grid g2">
         <div className="card">
           <div className="card-head"><div className="card-title">AI Voice Agent</div><Toggle checked={d.voiceEnabled} onChange={(v) => set("voiceEnabled", v)} /></div>
           <div className="form-grid">
-            <Field label="Awaaz"><Select value={d.voiceName} onChange={(v) => set("voiceName", v)} options={["Ayesha (Female, Urdu)", "Ali (Male, Urdu)", "Sara (Female, English)", "Omar (Male, English)"].map((x) => ({ value: x, label: x }))} /></Field>
+            <Field label="Voice"><Select value={d.voiceName} onChange={(v) => set("voiceName", v)} options={["Ayesha (Female, Urdu)", "Ali (Male, Urdu)", "Sara (Female, English)", "Omar (Male, English)"].map((x) => ({ value: x, label: x }))} /></Field>
             <Field label="Language"><Select value={d.voiceLanguage} onChange={(v) => set("voiceLanguage", v)} options={["Urdu", "English", "Urdu + English", "Punjabi + Urdu"].map((x) => ({ value: x, label: x }))} /></Field>
             <Field label="Personality" full><Input value={d.personality} onChange={(v) => set("personality", v)} /></Field>
-            <Field label="Max baat-cheet (minutes)"><NumberInput value={d.maxMinutes} onChange={(v) => set("maxMinutes", v)} /></Field>
-            <Field label="Voice ordering"><div className="toggle-row"><span className="small muted">Awaaz se order</span><Toggle checked={d.voiceOrdering} onChange={(v) => set("voiceOrdering", v)} /></div></Field>
+            <Field label="Max conversation (minutes)" error={vd.errors.maxMinutes}><NumberInput value={d.maxMinutes} onChange={(v) => set("maxMinutes", v)} /></Field>
+            <Field label="Voice ordering"><div className="toggle-row"><span className="small muted">Voice ordering</span><Toggle checked={d.voiceOrdering} onChange={(v) => set("voiceOrdering", v)} /></div></Field>
           </div>
-          <div className="label mt16 mb8">Agent ke sawal (customer se)</div>
+          <div className="label mt16 mb8">Agent questions (to the customer)</div>
           <div className="list">
             {d.questions.map((x, i) => (
               <div key={i} className="list-item"><span className="grow small">{x}</span><IconAction icon="trash" title="Remove" danger onClick={() => set("questions", d.questions.filter((_, j) => j !== i))} /></div>
             ))}
           </div>
-          <div className="flex gap8 mt8"><Input value={q} onChange={setQ} placeholder="Naya sawal likhein..." onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) { set("questions", [...d.questions, q.trim()]); setQ(""); } }} /><Button icon="plus" onClick={() => { if (q.trim()) { set("questions", [...d.questions, q.trim()]); setQ(""); } }}>Add</Button></div>
+          <div className="flex gap8 mt8"><Input value={q} onChange={setQ} placeholder="Type a new question..." onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) { set("questions", [...d.questions, q.trim()]); setQ(""); } }} /><Button icon="plus" onClick={() => { if (q.trim()) { set("questions", [...d.questions, q.trim()]); setQ(""); } }}>Add</Button></div>
         </div>
         <div className="card">
-          <div className="card-head"><div><div className="card-title">Voice Agent Test</div><div className="card-sub">Customer ke saath baat-cheet ka demo</div></div><Button size="sm" variant="ghost" icon="refresh" onClick={() => setChat([chat[0]])}>Reset</Button></div>
+          <div className="card-head"><div><div className="card-title">Voice Agent Test</div><div className="card-sub">Demo conversation with a customer</div></div><Button size="sm" variant="ghost" icon="refresh" onClick={() => setChat([chat[0]])}>Reset</Button></div>
           <div className="chat inner" style={{ height: 300, overflowY: "auto" }}>
             {chat.map((c, i) => <div key={i} className={`bubble ${c.me ? "me" : ""}`}>{c.text}</div>)}
             {busy && <div className="bubble muted">typing...</div>}
           </div>
-          <div className="flex gap8 mt8"><Input value={msg} onChange={setMsg} placeholder="Customer ki taraf se likhein..." onKeyDown={(e) => e.key === "Enter" && void send()} /><Button icon="send" disabled={busy} onClick={() => void send()}>Send</Button></div>
+          <div className="flex gap8 mt8"><Input value={msg} onChange={setMsg} placeholder="Type as the customer..." onKeyDown={(e) => e.key === "Enter" && void send()} /><Button icon="send" disabled={busy} onClick={() => void send()}>Send</Button></div>
         </div>
       </div>
       <div className="grid g2">
         <div className="card">
           <div className="card-head"><div className="card-title">Business Advisor & Strategy Guide</div></div>
           <div className="flex col gap8">
-            <ToggleRow title="AI Business Advisor (owners ke liye)" desc="Sales, slow items, peak hours pe AI insights" checked={d.advisorEnabled} onChange={(v) => set("advisorEnabled", v)} />
-            <ToggleRow title="Strategy Guide (customers ke liye)" desc="Wait ke dauran business guidance" checked={d.strategyEnabled} onChange={(v) => set("strategyEnabled", v)} />
+            <ToggleRow title="AI Business Advisor (for owners)" desc="AI insights on sales, slow items and peak hours" checked={d.advisorEnabled} onChange={(v) => set("advisorEnabled", v)} />
+            <ToggleRow title="Strategy Guide (for customers)" desc="Business guidance while waiting" checked={d.strategyEnabled} onChange={(v) => set("strategyEnabled", v)} />
             <div className="form-grid mt8">
               <Field label="LLM model"><Select value={d.advisorModel} onChange={(v) => set("advisorModel", v)} options={["Claude / GPT (LLM API)", "Claude", "GPT", "Gemini"].map((x) => ({ value: x, label: x }))} /></Field>
-              <Field label="Monthly request limit"><NumberInput value={d.monthlyLimit} onChange={(v) => set("monthlyLimit", v)} /></Field>
+              <Field label="Monthly request limit" error={vd.errors.monthlyLimit}><NumberInput value={d.monthlyLimit} onChange={(v) => set("monthlyLimit", v)} /></Field>
             </div>
           </div>
         </div>
@@ -117,11 +119,11 @@ export default function AISettingsPage() {
         </div>
       </div>
       <div className="card">
-        <div className="card-head"><div><div className="card-title">AI Business Advisor — Test</div><div className="card-sub">Restaurant ke asli data (last 30 din) pe owner ka sawal. API key na ho to rule-based jawab milta hai.</div></div></div>
+        <div className="card-head"><div><div className="card-title">AI Business Advisor — Test</div><div className="card-sub">The owner&apos;s question about the restaurant&apos;s real data (last 30 days). Without an API key, a rule-based answer is given.</div></div></div>
         <div className="grid" style={{ gridTemplateColumns: "220px minmax(0,1fr) auto", alignItems: "end" }}>
           <Field label="Restaurant"><Select value={adv.restaurantId} onChange={(v) => setAdv({ ...adv, restaurantId: v })} options={db.restaurants.map((r) => ({ value: r.id, label: r.name }))} /></Field>
           <Field label="Sawal"><Input value={adv.question} onChange={(v) => setAdv({ ...adv, question: v })} onKeyDown={(e) => e.key === "Enter" && void askAdvisor()} /></Field>
-          <Button icon="sparkles" disabled={adv.loading} onClick={() => void askAdvisor()}>{adv.loading ? "Soch raha hai..." : "Poochein"}</Button>
+          <Button icon="sparkles" disabled={adv.loading} onClick={() => void askAdvisor()}>{adv.loading ? "Thinking..." : "Ask"}</Button>
         </div>
         {adv.answer && <div className="inner mt12 small" style={{ whiteSpace: "pre-wrap" }}><div className="tiny muted mb8">Source: {adv.source === "llm" ? "LLM API" : "Offline rules"}</div>{adv.answer}</div>}
       </div>

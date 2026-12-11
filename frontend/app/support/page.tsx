@@ -18,11 +18,11 @@ export default function SupportPage() {
     if (!t || !reply.trim()) return;
     update("tickets", t.id, { replies: [...t.replies, { id: uid("rp"), from: db.profile.name, message: reply.trim(), at: new Date().toISOString() }], status: t.status === "open" ? "in-progress" : t.status }, { action: "Ticket reply", target: t.number, module: "Support" });
     setReply("");
-    toast("Reply bhej diya");
+    toast("Reply sent");
   };
   return (
     <>
-      <CrudPage collection="tickets" itemName="Ticket" module="Support" titleKey="subject" title="Support Tickets" subtitle="Restaurants ki complaints aur madad ki requests"
+      <CrudPage collection="tickets" itemName="Ticket" module="Support" titleKey="subject" title="Support Tickets" subtitle="Restaurant complaints and support requests"
         defaults={() => ({ number: `TK-${1001 + db.tickets.length}`, restaurantId: db.restaurants[0]?.id ?? "", subject: "", category: "Technical", priority: "medium", status: "open", assignee: "", createdAt: new Date().toISOString(), message: "", replies: [] })}
         sortRows={(a: Ticket, b: Ticket) => b.createdAt.localeCompare(a.createdAt)}
         stats={(rows: Ticket[]) => (
@@ -72,7 +72,7 @@ export default function SupportPage() {
               <div className="bubble"><div className="tiny semi mb8">{db.restaurants.find((r) => r.id === t.restaurantId)?.owner ?? "Restaurant"}</div>{t.message || t.subject}</div>
               {t.replies.map((r) => <div key={r.id} className="bubble me"><div className="tiny semi mb8">{r.from} • {timeAgo(r.at)}</div>{r.message}</div>)}
             </div>
-            <Field label="Reply likhein"><Textarea value={reply} onChange={setReply} placeholder="Jawab..." /></Field>
+            <Field label="Write a reply"><Textarea value={reply} onChange={setReply} placeholder="Jawab..." /></Field>
           </div>
         )}
       </Drawer>
