@@ -1,5 +1,0 @@
-.venv/
-data/
-config.json
-*.pt
-__pycache__/

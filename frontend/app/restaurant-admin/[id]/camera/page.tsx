@@ -34,6 +34,9 @@ export default function CameraPage() {
   const [err, setErr] = useState("");
   const [filter, setFilter] = useState<Filter>("needs-review");
   const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [seenAt, setSeenAt] = useState<Record<string, number>>({}); // last preview frame time per camera
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 2000); return () => clearInterval(t); }, []);
   const [form, setForm] = useState<typeof EMPTY & { id?: string } | null>(null);
   const [pair, setPair] = useState<{ name: string; path: string } | null>(null);
   const isLocal = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname);
@@ -42,6 +45,7 @@ export default function CameraPage() {
   const pairLink = pair ? (isLocal ? (lanIp.trim() && !lanErr ? `http://${lanIp.trim()}:${window.location.port || "80"}${pair.path}` : "") : `${window.location.origin}${pair.path}`) : "";
   const [agentKey, setAgentKey] = useState<string | null>(null);
   const [open, setOpen] = useState<Incident | null>(null);
+  const [saving, setSaving] = useState<string>("");
   const [note, setNote] = useState("");
   const [cfg, setCfg] = useLocalState(`ra-cam-cfg-${r.id}`, { notice: true, retentionDays: 7, ownerOnly: true, sound: true });
   const urls = useRef<Record<string, string>>({});
@@ -77,6 +81,7 @@ export default function CameraPage() {
       const old = urls.current[d.cameraId];
       urls.current[d.cameraId] = u;
       setPreviews((p) => ({ ...p, [d.cameraId]: u }));
+      setSeenAt((p) => ({ ...p, [d.cameraId]: Date.now() }));
       if (old) setTimeout(() => URL.revokeObjectURL(old), 2000);
     });
     s.on("camera:incident", (inc: Incident) => {
@@ -94,7 +99,7 @@ export default function CameraPage() {
 
   const shown = useMemo(() => incs.filter((i) => filter === "all" || i.status === filter), [incs, filter]);
   const pending = incs.filter((i) => i.status === "needs-review").length;
-  const online = cams.filter((c) => c.status === "online").length;
+  const online = cams.filter((c) => c.enabled && c.status === "online" && !!agent?.connected && !!previews[c.id] && now - (seenAt[c.id] ?? 0) < 10000).length;
 
   const saveCam = async () => {
     if (!form) return;
@@ -138,13 +143,16 @@ export default function CameraPage() {
 
   const review = async (status: Incident["status"]) => {
     if (!open) return;
-    if (note.trim().length < 3) { setNoteErr(note.trim() ? "Review note must be at least 3 characters" : "A review note is required"); return; }
+    const text = note.trim() || (status === "confirmed" ? "Confirmed after watching the video" : status === "dismissed" ? "Marked as a false alarm" : "Moved back to review");
+    if (note.trim() && note.trim().length < 3) { setNoteErr("Review note must be at least 3 characters"); return; }
+    setSaving(status);
     try {
-      const u = await cameraApi.review(open.id, { status, note: note.trim(), reviewedBy: role });
+      const u = await cameraApi.review(open.id, { status, note: text, reviewedBy: role });
       setIncs((p) => p.map((x) => (x.id === u.id ? u : x)));
-      log({ action: `Camera incident ${status}: ${note.trim()}`, target: `${open.cameraName} / ${INCIDENT_LABEL[open.type]}`, module: "Camera Monitoring" });
-      toast("Review saved"); setOpen(null); setNote("");
+      log({ action: `Camera incident ${status}: ${text}`, target: `${open.cameraName} / ${INCIDENT_LABEL[open.type]}`, module: "Camera Monitoring" });
+      toast(status === "confirmed" ? "Incident confirmed" : status === "dismissed" ? "Marked as false alarm" : "Moved back to review"); setOpen(null); setNote(""); setNoteErr("");
     } catch (e) { toast((e as Error).message, "error"); }
+    finally { setSaving(""); }
   };
 
   const copy = (t: string) => { void navigator.clipboard?.writeText(t); toast("Copied"); };
@@ -185,14 +193,16 @@ export default function CameraPage() {
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }}>
           {cams.map((c) => {
             const img = previews[c.id];
-            const live = c.status === "online";
+            // a frame older than 10s means the camera/agent stopped — don't keep showing a frozen picture
+            const fresh = !!img && now - (seenAt[c.id] ?? 0) < 10000;
+            const live = c.status === "online" && !!agent?.connected && fresh;
             return (
               <div key={c.id} className="card" style={{ padding: 10 }}>
                 <div className="cam" style={{ aspectRatio: "16/9", overflow: "hidden", position: "relative", background: "#0b0b0b" }}>
-                  <span className="rec" style={{ left: "auto", right: 8 }}>{!c.enabled ? "OFF" : live ? "● LIVE AI" : c.status.toUpperCase()}</span>
-                  {img && c.enabled
+                  <span className="rec" style={{ left: "auto", right: 8 }}>{!c.enabled ? "OFF" : live ? "● LIVE AI" : !agent?.connected ? "OFFLINE" : c.status === "online" ? "NO SIGNAL" : c.status.toUpperCase()}</span>
+                  {live && c.enabled
                     ? <img src={img} alt={c.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} /> /* eslint-disable-line @next/next/no-img-element */
-                    : <div style={{ textAlign: "center", color: "#aaa" }}><Icon name={c.sourceType === "mobile" ? "phone" : "camera"} size={28} /><div className="tiny mt4">{!c.enabled ? "Disabled" : c.statusMessage || (agent?.connected ? "Connecting…" : "Agent offline")}</div></div>}
+                    : <div style={{ textAlign: "center", color: "#aaa" }}><Icon name={c.sourceType === "mobile" ? "phone" : "camera"} size={28} /><div className="tiny mt4">{!c.enabled ? "Disabled" : !agent?.connected ? "Agent offline" : c.status !== "online" ? (c.statusMessage || "Connecting…") : img ? "No video from the camera — check that the camera / phone app is on" : "Connecting…"}</div></div>}
                 </div>
                 <div className="flex between center mt8">
                   <div><div className="small semi">{c.name}</div><div className="tiny muted">{c.location || SOURCE_LABEL[c.sourceType]}{live ? ` • ${c.people} log • ${c.fps} fps` : ""}</div></div>
@@ -310,9 +320,13 @@ export default function CameraPage() {
       {/* ---------- incident review ---------- */}
       <Modal open={!!open} onClose={() => { setOpen(null); setNoteErr(""); }} title={open ? INCIDENT_LABEL[open.type] : ""} size="lg"
         footer={open && <>
-          <Button variant="ghost" onClick={() => setOpen(null)}>Close</Button>
-          <Button variant="soft" onClick={() => void review("dismissed")}>False alarm</Button>
-          <Button onClick={() => void review("confirmed")}>Confirm</Button>
+          <Button variant="ghost" onClick={() => { setOpen(null); setNoteErr(""); }}>Close</Button>
+          {open.status !== "needs-review"
+            ? <Button variant="soft" disabled={!!saving} onClick={() => void review("needs-review")}>{saving === "needs-review" ? "Saving…" : "Move back to review"}</Button>
+            : <>
+              <Button variant="soft" disabled={!!saving} onClick={() => void review("dismissed")}>{saving === "dismissed" ? "Saving…" : "False alarm"}</Button>
+              <Button disabled={!!saving} onClick={() => void review("confirmed")}>{saving === "confirmed" ? "Saving…" : "Confirm"}</Button>
+            </>}
         </>}>
         {open && <div className="flex col gap12">
           {open.clipFile
@@ -324,11 +338,11 @@ export default function CameraPage() {
             <div><span className="muted">Severity:</span> <Badge status={open.severity}>{open.severity}</Badge></div>
             <div><span className="muted">People in frame:</span> {open.people}{open.trackIds ? ` (ID ${open.trackIds})` : ""}</div>
             {open.type === "aggression" && <div><span className="muted">AI score:</span> {open.score.toFixed(2)}</div>}
-            <div><span className="muted">Video:</span> {Math.round(open.durationSec)}s (event se pehle + baad)</div>
+            <div><span className="muted">Video:</span> {Math.round(open.durationSec)}s (before + after the event)</div>
           </div>
           <div className="tiny muted">{open.summary} — this is an AI estimate; watch the video and decide yourself.</div>
           {open.status !== "needs-review" && <div className="small"><Badge status={open.status === "confirmed" ? "confirmed" : "closed"}>{open.status}</Badge> {open.reviewedBy} • {open.reviewedAt ? fmtDateTime(open.reviewedAt) : ""}</div>}
-          <Field label="Review note (required)" required error={noteErr}><Textarea value={note} onChange={(x) => { setNote(x); setNoteErr(""); }} placeholder="What did you see in the video and what action was taken (e.g. spoke to the waiter, attended the customer)" /></Field>
+          <Field label="Review note (optional)" error={noteErr}><Textarea value={note} onChange={(x) => { setNote(x); setNoteErr(""); }} placeholder="What did you see in the video and what action was taken (e.g. spoke to the waiter, attended the customer)" /></Field>
         </div>}
       </Modal>
     </Guard>

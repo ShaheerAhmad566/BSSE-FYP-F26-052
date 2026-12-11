@@ -218,8 +218,19 @@ def main():
     ap.add_argument("--demo", help="run AI on a video file and write an annotated video")
     ap.add_argument("--out")
     ap.add_argument("--show", action="store_true", help="show a window during the demo")
+    ap.add_argument("--log-file", help="also write logs to this file (used when running in the background)")
     a = ap.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
+    args_pre, _ = ap.parse_known_args()
+    if args_pre.log_file or sys.stdout is None:  # pythonw.exe (background) has no console
+        lf = args_pre.log_file or os.path.join("data", "agent.log")
+        os.makedirs(os.path.dirname(lf) or ".", exist_ok=True)
+        fh = open(lf, "a", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stdout or fh
+        sys.stderr = sys.stderr or fh
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%Y-%m-%d %H:%M:%S",
+                            handlers=[logging.StreamHandler(fh)])
+    else:
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
     cfg = load_cfg(a.config)
     if a.demo:
         return run_demo(a.demo, cfg, a.out, a.show)
